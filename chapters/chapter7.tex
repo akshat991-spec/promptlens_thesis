@@ -1,0 +1,139 @@
+\chapter{RESULTS AND ANALYSIS}\label{chap:results}
+\fontsize{12pt}{14pt}\selectfont
+\section{Experimental Setup}
+\textbf{Hardware and software.} All inference measurements were taken on one laptop: Intel Core i5-1235U (12 logical cores, 10 PyTorch threads), 7.68 GB of usable RAM, no GPU, Windows 11, Python 3.11.9, PyTorch 2.15.0 (CPU build) and Transformers 5.24.1. Fine-tuning was done once on a Google Colab Tesla T4.
+
+\textbf{Dataset.} CampusCompress-250 holds 250 bloated-to-compressed pairs (193.5 KB) in four campus categories (Table~\ref{tab:dataset}). The average reduction implied by the reference compressions over all 250 pairs is 56.10\%. The data is split 85\%/15\% with seed 42 into 212 training and 38 validation samples, and every number in the evaluation tables below comes from the 38 validation prompts, which contain 3,686 tokens in total (97.0 per prompt on average).
+
+\begin{table}[htbp]
+\centering
+\caption{CampusCompress-250 dataset statistics}\label{tab:dataset}
+{\tablefont
+\begin{tabular}{@{}p{3.3cm}p{1.5cm}p{1.2cm}p{7.6cm}@{}}
+\toprule
+\textbf{Category} & \textbf{Samples} & \textbf{Share} & \textbf{Example scenarios}\\
+\midrule
+\code{campus\_maintenance} & 75 & 30.0\% & Hostel geyser tripping the MCB, Wi-Fi or projector outage, water leakage\\[3pt]
+\code{safety\_hazard} & 60 & 24.0\% & Chemistry-lab LPG leak, bare electrical wires, dark pathways\\[3pt]
+\code{admin\_services} & 59 & 23.6\% & UPI fee reconciliation on the ERP, ID cards, hostel transfers, certificates\\[3pt]
+\code{academic\_exam} & 56 & 22.4\% & Exam paper clashes, medical attendance condonation, hall tickets\\
+\midrule
+\textbf{Total} & \textbf{250} & \textbf{100\%} & \textbf{Four institutional campus domains}\\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\textbf{Metrics.} We report (i) token reduction per prompt, (ii) CPU latency per prompt, (iii) exact entity retention, i.e.\ how many of the annotated entities appear verbatim (case-insensitive) in the compressed text, (iv) ROUGE-1, ROUGE-2 and ROUGE-L against the reference compressions \cite{lin2004}, and (v) the automated test results of Chapter~\ref{chap:testing}. Generation used four beams, a trigram no-repeat constraint and a repetition penalty of 1.2. The baseline is the rule-based pipeline only (the optimizer run with the LLM stages turned off).
+
+\section{Results}
+\subsection{Training behaviour and model quality}
+Training loss fell from about 2.1 to 0.52 over five epochs once FP32 was used (Figure~\ref{fig:loss}). Validation ROUGE scores against the reference compressions were 80.70\% (ROUGE-1), 61.94\% (ROUGE-2) and 76.84\% (ROUGE-L). The model file is 307,867,048 bytes (about 293.6 MiB). Loading it from disk takes roughly 15 seconds with a warm file cache and up to about 34 seconds on a cold read, which is why it is loaded once at start-up.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.8\textwidth]{images/fig7_1_loss.png}
+\caption{Campus-Compressor training loss curve (Colab T4, FP32)}\label{fig:loss}
+\end{figure}
+
+\subsection{Rule-based baseline versus the full pipeline}
+\begin{table}[htbp]
+\centering
+\caption{Performance comparison on the 38 validation prompts}\label{tab:perf}
+{\tablefont
+\begin{tabular}{@{}P{3.8cm}P{2.4cm}P{3.2cm}P{4.2cm}@{}}
+\toprule
+\textbf{Metric} & \textbf{Original input} & \textbf{Rule-based only (baseline)} & \textbf{PromptLens (rules + Campus-Compressor)}\\
+\midrule
+Total tokens & 3,686 & 3,549 & \textbf{1,435}\\
+Mean tokens per prompt & 97.0 & 93.4 & \textbf{37.8}\\
+Total tokens saved & --- & 137 & \textbf{2,251}\\
+Mean token reduction & 0\% & 3.90\% & \textbf{60.75\%}\\
+Median token reduction & 0\% & 2.04\% & \textbf{60.31\%}\\
+Min / max reduction & --- & 0.00\% / 14.67\% & \textbf{45.65\% / 75.22\%}\\
+Mean word / character reduction & --- & --- & 68.44\% / 60.66\%\\
+CPU latency, mean / median & --- & 1.13 ms / 0.95 ms & 3,130.1 ms / 2,914.5 ms\\
+CPU latency range & --- & --- & 1,256.2 -- 7,612.8 ms\\
+Exact entity retention & 188/188 (100\%) & --- & 167/188 (88.83\%)\\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+The mean reduction of the reference compressions in the validation set is 55.84\% (56.10\% over all 250 pairs), so the model compresses slightly harder than its targets (60.75\%). Figure~\ref{fig:tokens} shows the effect on the average prompt: from 97.0 tokens to 93.4 with rules alone, and to 37.8 with the compressor.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.8\textwidth]{images/fig7_2_tokens.png}
+\caption{Mean tokens per validation prompt at each stage}\label{fig:tokens}
+\end{figure}
+
+\subsection{Per-category results}
+\begin{table}[htbp]
+\centering
+\caption{Per-category breakdown across the 38 validation prompts}\label{tab:category}
+{\tablefont
+\begin{tabular}{@{}P{3.2cm}P{0.5cm}P{1.4cm}P{1.5cm}P{1.7cm}P{1.85cm}P{2.15cm}@{}}
+\toprule
+\textbf{Category} & \textbf{n} & \textbf{Avg tokens} & \textbf{Rules only} & \textbf{+ FLAN-T5} & \textbf{Avg latency} & \textbf{Entities kept}\\
+\midrule
+\code{academic\_exam} & 7 & 106.0 & 0.90\% & 63.04\% & 3,771.9 ms & 30/37 (81.1\%)\\
+\code{admin\_services} & 12 & 99.6 & 3.69\% & 60.04\% & 3,904.0 ms & 59/65 (90.8\%)\\
+\code{campus\_maintenance} & 10 & 90.4 & 4.89\% & 60.39\% & 2,624.4 ms & 40/46 (87.0\%)\\
+\code{safety\_hazard} & 9 & 93.9 & 5.41\% & 60.29\% & 2,160.9 ms & 38/40 (95.0\%)\\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.92\textwidth]{images/fig7_3_category.png}
+\caption{Mean token reduction by category: rules only versus rules plus Campus-Compressor}\label{fig:category}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.85\textwidth]{images/fig7_4_entities.png}
+\caption{Exact entity retention by category}\label{fig:entities}
+\end{figure}
+
+\subsection{Sample outputs}
+Three outputs captured from the running model show what the compressor keeps. In each case the key identifiers, such as a roll number, a course code, an amount, a reference number or a room, survive.
+\begin{itemize}
+\item \emph{Academic and exam:} ``Roll 0801CS231045: Computer Networks (CS302) attendance 71\% due to viral fever; request medical condonation for end-semester exams.''
+\item \emph{Admin services:} ``HDFC bank account Rs.\ 45,000 debited via UPI ref 4091823901 on Nov 15, but ERP portal shows unpaid dues; urgent fee status is needed.''
+\item \emph{Safety hazard:} ``Chemistry Lab 204: gas supply pipe loud hissing sound and LPG gas smell; fire risk; emergency maintenance requested.''
+\end{itemize}
+
+\subsection{Live telemetry and integration}
+While we were developing the integration, PromptLens's own database recorded \textbf{22 proxied Groq requests}, of which 18 returned HTTP 200. Those 18 calls used 10,534 input and 10,036 output tokens at an average latency of 2,162.4 ms, and their recorded cost was \$0.00 because the provider is configured as a free tier. The complaint portal's database holds 12 accounts (6 students, 5 departments and 1 administrator) and 8 complaints, all created by us during development and team testing.
+
+\subsection{Comparison with alternatives}
+Table~\ref{tab:compare} compares calling a raw cloud API directly, using a regex-only cleaner, and running PromptLens with Campus-Compressor across technique, token savings, operating cost, offline capability, semantic safety, and observability.
+\begin{table}[htbp]
+\centering
+\caption{Comparison of approaches}\label{tab:compare}
+{\tablefont
+\begin{tabular}{@{}P{2.6cm}P{3.1cm}P{3.5cm}P{4.6cm}@{}}
+\toprule
+\textbf{Dimension} & \textbf{Raw cloud API wrapper} & \textbf{Regex-only cleaner} & \textbf{PromptLens + Campus-Compressor}\\
+\midrule
+Technique & None & Static phrase patterns & Rules, span pruning and fine-tuned FLAN-T5\\[3pt]
+Token reduction & 0\% & 3.90\% mean on our validation set & 60.75\% mean on our validation set\\[3pt]
+Operating cost & Per-token provider billing & \$0.00 & \$0.00 (CPU inference)\\[3pt]
+Network and limits & Needed; exposed to HTTP 429 & Offline & Offline for optimization and audit; no rate limits\\[3pt]
+Semantic safety & Not applicable & Leaves unmatched text untouched & Safety guard; Tier-2 rewrites verified at cosine $\geq$ 0.85\\[3pt]
+Observability & None & None & Request telemetry, charts, flags and visual diff\\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\FloatBarrier
+\section{Analysis and Discussion}\label{sec:discussion}
+\textbf{Why rules alone are not enough.} Generic patterns remove ChatGPT-style openings such as ``Hey ChatGPT'', but campus complaints are padded in a different way: ``Respected Warden Sir'', ``with folded hands'', and long anxious background paragraphs. Those are not covered by a fixed list of phrases, so the baseline saves only 3.90\% on average (0.90\% for academic prompts). The fine-tuned model has seen this style in its training pairs and removes it, lifting the average to 60.75\%, with a minimum of 45.65\% on any single prompt.
+
+The price of the gain is latency. The rule-based path costs about a millisecond, whereas the model needs about 3.1 seconds per prompt on a laptop CPU, with a worst case of 7.6 seconds. That is too slow to run on every keystroke but fits the way the portal uses it, after a 700 ms pause in typing and shown as a suggestion rather than a blocking step. Latency is higher for the longer academic and administrative prompts than for the safety prompts, as one would expect from a decoder that generates token by token.
+
+\textbf{Entity retention is the real trade-off.} Of the 188 annotated entities, 167 (88.83\%) came through verbatim; safety prompts reached 95.0\% while academic prompts managed 81.1\%. The model compresses about five percentage points harder than its references (60.75\% against 55.84\%), and the lost entities are the price of that. Academic prompts carry long identifiers such as roll numbers and course codes, which we believe are the likeliest to be reworded, although we have not analysed individual errors in detail. Exact matching is also a strict test: a paraphrased entity that a human would accept is counted as lost. For a grievance system this matters, because an officer needs the room or the reference number, so the safety guard and the diff viewer, which make every change visible, are an important part of the design and not an optional extra.
+
+\textbf{Why the numbers must be read with care.} The dataset is small and was created by us, and the validation prompts come from the same synthetic distribution as the training pairs, so high ROUGE (80.70\% for ROUGE-1) shows that the model fits this distribution, not that it will handle arbitrary student text. The semantic cosine similarity between original and compressed prompts using all-MiniLM-L6-v2 has not yet been computed on the validation pairs, so fidelity is currently supported by ROUGE and entity retention only. The live telemetry comes from 22 development requests and the portal data from our own test accounts, so it demonstrates that the integration works end to end, not how students will behave in production. Finally, our results cannot be set side by side with the compression ratios reported for LLMLingua or Selective Context, which were measured on long-context benchmarks.
+
+\textbf{What worked well.} Putting the observability, the analyzer and the compressor in one gateway meant the same request could be logged, audited and optimized without changing the application beyond one header. The automated suite (45 of 46 passing offline) gave us confidence to change the pipeline late in the project, and the safety guard meant the optimizer could be switched on without worrying that it would make a prompt longer.

@@ -1,0 +1,123 @@
+\chapter{IMPLEMENTATION}\label{chap:impl}
+\fontsize{12pt}{14pt}\selectfont
+\section{Technology Stack}
+PromptLens runs locally on one machine at zero cost and supports offline testing (Table~\ref{tab:stack}).
+
+\begin{table}[htbp]
+\centering
+\caption{Technology stack}\label{tab:stack}
+{\tablefont
+\begin{tabular}{@{}P{2.2cm}P{6.0cm}P{5.6cm}@{}}
+\toprule
+\textbf{Layer} & \textbf{Technology} & \textbf{Purpose}\\
+\midrule
+Frontend & React 19.2, Vite 8.3, Recharts 3.10 & Overview, Prompt Insights, and Prompt Studio tabs\\[3pt]
+Backend & Python, FastAPI, Uvicorn, HTTPX, PyYAML & Async reverse proxy and REST/audit APIs\\[3pt]
+Models / APIs & PyTorch (CPU), \code{flan-t5-small}, \code{all-MiniLM-L6-v2} & Local compression, embeddings, and provider routing\\[3pt]
+Storage & SQLite (WAL) with SQLAlchemy & Logs, flags, suggestions, and optimizer usage\\[3pt]
+Training & Google Colab (T4), \code{datasets}, \code{evaluate}, \code{rouge\_score} & One-time fine-tuning and evaluation\\[3pt]
+Testing & Pytest, \code{FakeEmbedder}, \code{FakeOptimizerClient} & Offline unit and integration tests\\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\section{Development Environment}
+Built and tested on a Windows 11 laptop (Intel Core i5-1235U, 8 GB RAM, Python 3.11.9, Node.js). Campus-Compressor was fine-tuned once on Google Colab (Tesla T4 GPU) and exported (~308 MB \code{model.safetensors}) for CPU inference.
+
+\section{Module-wise Implementation}
+\subsection{Proxy and adapters}
+Each provider uses a YAML file (Table~\ref{tab:yaml}) loaded at startup. As shown in Listing~\ref{lst:proxy}, the proxy optionally optimizes the request body, forwards it with a 60s timeout, logs tokens and cost in the background, and returns saving headers.
+
+\begin{table}[htbp]
+\centering
+\caption{Keys of a provider YAML file}\label{tab:yaml}
+{\tablefont
+\begin{tabular}{@{}P{4.2cm}P{9.6cm}@{}}
+\toprule
+\textbf{Key} & \textbf{Meaning}\\
+\midrule
+\code{base\_url}, \code{chat\_path} & Upstream chat endpoint URL\\
+\code{default\_model}, \code{auth\_style} & Fallback model and API key attachment method\\
+\code{request\_extractor}, \code{response\_paths} & JSON paths to messages, reply text, and token counts\\
+\code{is\_free\_tier} & Forces recorded cost to \$0.00 when true\\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{lstlisting}[caption={Simplified flow of the proxy endpoint},label={lst:proxy}]
+@router.post("/proxy/{provider}")
+async def proxy(provider: str, request: Request, background: BackgroundTasks):
+    cfg = load_provider(provider)
+    body, saved = await request.json(), 0
+    if wants_optimize(request):
+        body, saved = optimize_request_body(body, cfg)
+    t0 = time.perf_counter()
+    data = (await client.post(cfg.url, json=body, headers=auth(cfg))).json()
+    cost = 0.0 if cfg.is_free_tier else calculate_cost(cfg, data)
+    background.add_task(
+        save_log_to_db, provider, body, data, cost,
+        (time.perf_counter() - t0) * 1000
+    )
+    return JSONResponse(data, headers={
+        "X-PromptLens-Optimized": str(saved > 0).lower(),
+        "X-PromptLens-Tokens-Saved": str(saved)})
+\end{lstlisting}
+
+\subsection{Analyzer and suggestion engine}
+The analyzer processes unanalysed requests in batches of 50. Wrapping the embedder behind a small interface lets tests swap in a fake embedder offline. Suggestions are idempotent: repeating a request for the same flag returns the saved suggestion without duplicate LLM calls.
+
+\subsection{Pre-flight optimizer and Campus-Compressor}
+Stage 4 calls the pre-loaded FLAN-T5 model using beam search (Listing~\ref{lst:decode}) and trims stray trailing punctuation.
+
+\begin{lstlisting}[caption={Decoding settings used by \texttt{compress\_with\_local\_model}},label={lst:decode}]
+inputs = tokenizer(
+    "compress campus query: " + text,
+    return_tensors="pt", truncation=True, max_length=256)
+with torch.no_grad():
+    out = model.generate(
+        **inputs, num_beams=4, no_repeat_ngram_size=3,
+        repetition_penalty=1.2, length_penalty=1.0,
+        early_stopping=True, max_length=128)
+text = tokenizer.decode(out[0], skip_special_tokens=True)
+\end{lstlisting}
+
+\subsection{Fine-tuning pipeline}
+CampusCompress-250 contains 250 bloated/compressed complaint pairs generated with preserved domain entities and split 85\% train (212) / 15\% validation (38) at seed 42 (Listing~\ref{lst:train}). Training in FP32 avoided T4 half-precision NaN losses, and filtering $-100$ padding IDs before decoding fixed a Python 3.13 tokenizer overflow.
+
+\begin{lstlisting}[caption={Fine-tuning configuration (hyperparameters actually used; other arguments omitted)},label={lst:train}]
+args = Seq2SeqTrainingArguments(
+    learning_rate=5e-4, weight_decay=0.01,
+    per_device_train_batch_size=8, num_train_epochs=5, fp16=False)
+trainer = Seq2SeqTrainer(model=model, args=args, processing_class=tokenizer,
+                         train_dataset=train_ds, eval_dataset=val_ds, ...)
+\end{lstlisting}
+
+\subsection{Dashboard and integration}
+The React dashboard uses \code{AbortController} so rapid filter changes cancel stale API requests. In the complaint portal, typing pauses of 700 ms (with $\geq 25$ characters) call \code{/api/audit-prompt} and display a ``Clean Bloat'' alert; the portal's Node backend routes AI auto-triage calls through \code{/proxy/groq} with \code{X-PromptLens-Optimize: true}, falling back locally if PromptLens is offline.
+
+\section{User Interface}
+Figures~\ref{fig:ui1}--\ref{fig:ui3} show the Prompt Insights tab: a flagged duplicate request (40 wasted tokens, 7.8\%), a red/green word-level diff (42 tokens saved), and a one-click clean rewrite that keeps JSON instructions intact. Figure~\ref{fig:ui4} shows the integrated complaint portal's AI Triage Advisory card powered through the PromptLens gateway.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.78\textwidth]{images/fig5_1_insights.png}
+\caption{Prompt Insights: flagged request and audit diagnosis with the removed text struck through}\label{fig:ui1}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.92\textwidth]{images/fig5_2_diff.png}
+\caption{Visual diff viewer showing removed and updated tokens}\label{fig:ui2}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.92\textwidth]{images/fig5_3_rewrite.png}
+\caption{Clean rewrite panel with one-click copy}\label{fig:ui3}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{images/fig5_4_portal.png}
+\caption{Campus complaint portal showing the AI triage advisory powered through the PromptLens gateway}\label{fig:ui4}
+\end{figure}

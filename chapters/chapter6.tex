@@ -1,0 +1,66 @@
+\chapter{TESTING AND VALIDATION}\label{chap:testing}
+\fontsize{12pt}{14pt}\selectfont
+\section{Testing Strategy}
+Testing was carried out at three levels. Unit tests cover individual functions such as sentence splitting, cost calculation, template-key extraction and the fluff cleaner. Integration tests exercise the FastAPI endpoints with an in-memory SQLite database, a mocked upstream provider, a \code{FakeEmbedder} in place of the sentence-transformer model, and a \code{FakeOptimizerClient} in place of a paid LLM, so the whole suite runs offline, quickly and without any API key. Model and system checks use two standalone scripts, \code{test\_local\_compressor.py} and \code{test\_end\_to\_end\_optimizer.py}, that load the real fine-tuned model, plus manual end-to-end runs through the complaint portal with the team's own test accounts. We did not carry out formal user acceptance testing with outside participants.
+
+Running \code{pytest -k "not test\_client" -q} gave 45 passed, 1 skipped and 0 failures in 28.42 seconds. The skipped test, \code{test\_real\_sentence\_transformers\_embedder}, needs the real embedding model to be downloaded and is skipped when the machine is offline. Table~\ref{tab:testmods} lists the modules.
+
+\begin{table}[H]
+\centering
+\caption{Automated test modules}\label{tab:testmods}
+{\tablefont
+\begin{tabular}{@{}p{4.0cm}p{1.1cm}p{8.7cm}@{}}
+\toprule
+\textbf{Module} & \textbf{Tests} & \textbf{What it verifies}\\
+\midrule
+\code{test\_adapters.py} & 6 & Request/response extraction for all five providers from YAML dot-paths\\[3pt]
+\code{test\_analyzer.py} & 9 & Role-prefix stripping, template keys, sentence splitting, exact and near duplicates, repeated content, grouping bounds, idempotent re-analysis (1 skipped offline)\\[3pt]
+\code{test\_api.py} & 7 & Summary maths and empty state, date validation, timeline gap filling, request list, 404 handling, analyze-and-flags flow\\[3pt]
+\code{test\_audit\_prompt.py} & 9 & Fluff cleaner rules and code-block safety, the audit endpoint, the optional Tier-2 rewrite, automatic audit on ingest, live optimize header and query\\[3pt]
+\code{test\_cost.py} & 3 & Cost calculation, unknown model, zero cost for Ollama\\[3pt]
+\code{test\_endpoints.py} & 3 & Unknown provider, unsupported streaming, mocked upstream success\\[3pt]
+\code{test\_suggestions.py} & 9 & Rule-based removal, code-block protection, version mismatch, LLM guard rails, zero-call pre-flight checks, idempotency and retry, usage persistence\\
+\midrule
+\textbf{Total} & \textbf{46} & \textbf{45 passed, 1 skipped, 0 failed}\\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\section{Test Cases}
+{\tablefont
+\setlength{\LTpre}{0pt}
+\begin{longtable}{@{}P{0.85cm}P{2.75cm}P{3.1cm}P{3.1cm}P{1.75cm}P{1.15cm}@{}}
+\caption{Test cases and outcomes}\label{tab:testcases}\\
+\toprule
+\textbf{ID} & \textbf{Test description} & \textbf{Input} & \textbf{Expected result} & \textbf{Actual result} & \textbf{Status}\\
+\midrule
+\endfirsthead
+\toprule
+\textbf{ID} & \textbf{Test description} & \textbf{Input} & \textbf{Expected result} & \textbf{Actual result} & \textbf{Status}\\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+TC1 & Exact duplicates, short sentences ignored & Prompt with a repeated long sentence and a repeated short phrase & Long duplicate flagged; short phrase (under 4 words) ignored & As expected & Pass\\[3pt]
+TC2 & Fluff cleaner on greetings and filler & ``Hey ChatGPT, good morning\ldots{} thank you so much in advance'' around a request & Greeting, filler and pleasantry removed; request kept & As expected & Pass\\[3pt]
+TC3 & Code blocks and technical ``hello'' preserved & Fenced code block containing the word ``hello'' & Code block unchanged & As expected & Pass\\[3pt]
+TC4 & Rule-based repeated-content fix protects code & Repeated spaces inside and outside a code block & Only text outside the block is collapsed & As expected & Pass\\[3pt]
+TC5 & LLM rewrite not shorter & Rewrite that is longer than the original & Rewrite rejected by the guard rail & As expected & Pass\\[3pt]
+TC6 & Pre-flight checks make no LLM call & Suggestion request on a rule-based flag & Zero optimizer calls recorded & As expected & Pass\\[3pt]
+TC7 & Idempotent suggestions & Same flag requested twice & Same suggestion returned; no duplicate row & As expected & Pass\\[3pt]
+TC8 & Usage persists if a later step fails & Failure injected after the rewrite call & Optimizer usage row still stored & As expected & Pass\\[3pt]
+TC9 & Streaming request & Request asking for a streamed response & Request rejected; nothing sent upstream & As expected & Pass\\[3pt]
+TC10 & Ollama cost & Request to the Ollama provider & Cost reported as \$0.00 & As expected & Pass\\[3pt]
+TC11 & Timeline gap filling & Date range with days without requests & Missing buckets zero-filled & As expected & Pass\\[3pt]
+TC12 & Real embedding model & Real sentence-transformers model & Near-duplicates found with real embeddings & Skipped (offline) & Skipped\\
+\end{longtable}}
+
+\section{Bugs Found and Fixes}\label{sec:bugs}
+\begin{itemize}
+\item \textbf{FP16 training collapse.} Training in half precision on the Colab T4 produced a training loss of exactly 0.000000 and a NaN validation loss, caused by underflow in T5 cross-attention and layer normalisation. Fix: fine-tune in FP32 (\code{fp16=False}); the loss then fell smoothly from about 2.1 to 0.52.
+\item \textbf{Tokenizer OverflowError.} Decoding validation predictions raised an \code{OverflowError} in the Rust fast tokenizer on Python 3.13 because the padding value $-100$ reached the decoder. Fix: keep only token ids in the range $0 \leq t < \texttt{len(tokenizer)}$ before decoding.
+\item \textbf{Trainer API change.} Newer Transformers releases (v4.49 and v5) changed how the trainer receives the tokenizer. Fix: pass \code{processing\_class=tokenizer}.
+\item \textbf{Cold-start latency.} The first compression request waited for the model to load, between roughly 15 and 34 seconds depending on the operating-system file cache. Fix: load the model once during the application's start-up routine.
+\item \textbf{Duplicate banners in the portal.} A student could see both the Clean Bloat alert and the auto-triage result. Fix: hide the alert once the auto-triage has been applied.
+\item \textbf{Weak rule-only baseline.} Regular-expression rules alone reduced tokens by only a few percent because they miss institutional prose (Section~\ref{sec:discussion}). Fix: add the fine-tuned Campus-Compressor stage after the rules, with the safety guard to keep the output no longer than the input.
+\end{itemize}

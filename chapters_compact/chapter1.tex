@@ -1,0 +1,30 @@
+\chapter{INTRODUCTION}
+\fontsize{12pt}{14pt}\selectfont
+\section{Overview}
+Large language models (LLMs) are widely used in software for sorting, summarising, and answering questions \cite{brown2020,wei2022,liu2023}. Providers meter requests in tokens and charge or rate-limit by input length. Yet user messages often include greetings, apologies, and repeated points alongside long system instructions, leaving teams unaware of wasted tokens and costs.
+
+PromptLens sits locally between an application and its LLM provider, logs every request, detects wasted text, and trims bloat before sending. It combines a multi-provider proxy, a waste analyzer, a small on-device compressor, and a web dashboard.
+
+\section{Motivation}
+In our campus complaint portal, an LLM assigns a department and priority to each student complaint. Most prompt tokens were polite filler and repeated lines, while key facts (room, fault, urgency) fit in one or two sentences. Free-tier quotas caused HTTP 429 errors, we lacked a usage dashboard, and calling another cloud LLM to rewrite prompts would add cost and leak text off campus. We built a local CPU model that preserves room numbers, roll numbers, and fee IDs.
+
+\section{Objectives}
+\begin{itemize}
+\item Build a reverse proxy for multiple LLM APIs logging tokens, cost, latency, and status.
+\item Detect prompt waste offline and verify LLM rewrites via sentence similarity.
+\item Fine-tune a compact CPU model for campus complaints at zero API cost.
+\item Provide a dashboard and integrate it into a working campus complaint portal.
+\item Evaluate token savings, latency, entity retention, ROUGE, and offline tests.
+\end{itemize}
+
+\section{Problem Statement}
+Applications calling LLM APIs lack prompt-level visibility, while existing compressors rely on large models or paid cloud calls that struggle to keep short domain details intact. PromptLens observes every call locally, diagnoses waste, and compresses campus prompts on a CPU at zero API cost with visible, reversible edits.
+
+\section{Proposed Methodology}
+First, a reverse proxy logs tokens, cost, and latency in SQLite while an offline analyzer flags duplicate sentences, repeated words, and unusually long prompts; rule fixes are free, and LLM rewrites require close reply similarity. Second, a real-time optimizer cleans filler, duplicates, and repetition before running Campus-Compressor (FLAN-T5-small on CPU), with a safety check ensuring prompts never grow longer.
+
+\section{Scope and Limitations}
+PromptLens supports five providers (OpenAI, Anthropic, Gemini, Groq, Ollama), SQLite storage, a React dashboard, and English campus complaints across four categories. Streaming responses and code blocks are untouched; the dataset is small and synthetic, with no external user study or prompt-level embedding similarity evaluation yet.
+
+\section{Organization of the Thesis}
+Chapter~1 introduces the problem; Chapter~2 reviews related work; Chapter~3 covers analysis; Chapter~4 details system design; Chapter~5 explains implementation; Chapter~6 covers testing; Chapter~7 analyses results; and Chapter~8 concludes with future scope.

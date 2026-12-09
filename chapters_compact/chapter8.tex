@@ -1,0 +1,27 @@
+\chapter{CONCLUSION AND FUTURE SCOPE}\label{chap:conclusion}
+\fontsize{12pt}{14pt}\selectfont
+\section{Conclusion}
+PromptLens achieves all five goals from Chapter~1:
+\begin{itemize}
+\item \textbf{Proxy and logging:} A FastAPI reverse proxy logs tokens, cost, latency, and status across five YAML-configured providers without slowing responses.
+\item \textbf{Analyzer and verified suggestions:} Flags duplicate sentences, repeated content, and template outliers; fixes simple cases for free and verifies LLM rewrites at $\geq 0.85$ cosine similarity.
+\item \textbf{On-device compression:} Campus-Compressor (80M FLAN-T5-small) cuts validation tokens by 60.75\% on CPU (vs.\ 3.90\% for rules alone) in ~3.1s at zero API cost, preserving 88.83\% of key entities verbatim.
+\item \textbf{Dashboard and integration:} Exposes analytics, waste insights, and Prompt Studio in React, and runs inside a working campus complaint portal.
+\item \textbf{Testing:} Passes 45 of 46 automated tests offline (1 skipped offline).
+\end{itemize}
+
+\section{Limitations}
+\begin{itemize}
+\item Small synthetic dataset (250 train/val pairs) from a single distribution.
+\item 21 of 188 entities (11.2\%) were not kept verbatim, especially in academic prompts (81.1\% kept).
+\item Embedding-based semantic similarity between original and compressed prompts has not yet been measured.
+\item CPU inference (~3.1s average) and 15--34s startup model load; no proxy streaming or multi-node database support.
+\item No external user study with students or staff.
+\end{itemize}
+
+\section{Future Scope}
+\begin{itemize}
+\item Measure embedding similarity across all validation pairs alongside ROUGE and entity retention.
+\item Expand the corpus with real consented student complaints, including Hindi and Hindi--English mixed text.
+\item Add entity-copy mechanisms, test quantised runtimes or \code{flan-t5-base}, support streaming and PostgreSQL, and run a formal user study.
+\end{itemize}

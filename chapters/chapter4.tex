@@ -1,0 +1,136 @@
+\chapter{SYSTEM DESIGN}\label{chap:design}
+\fontsize{12pt}{14pt}\selectfont
+\section{System Architecture}
+PromptLens is organised in three layers, shown in Figure~\ref{fig:arch}. The \textbf{client layer} holds the PromptLens dashboard (React and Vite, port 5173) and the downstream complaint portal, made up of a React front end (port 5174) and a Node.js Express backend (port 8080). The \textbf{engine layer} is a FastAPI application on port 8000 that contains the reverse proxy gateway, the REST and pre-flight API, the four-stage prompt optimizer, the Campus-Compressor model held in memory as a singleton, the offline batch analyzer with its suggestion verifier, and a SQLite database in WAL mode. The \textbf{provider layer} consists of the upstream LLM services, one YAML file per provider.
+
+Data moves along two paths. On the \emph{pre-flight path}, the complaint form calls \code{/api/audit-prompt} as the student types, and the optimizer returns a cleaned prompt without any cloud call. On the \emph{in-flight path}, the complaint backend sends its triage request to \code{/proxy/groq} with the optimize header; the proxy shortens the payload, forwards it through an asynchronous HTTP client, returns the provider's response with a tokens-saved header, and hands logging and analysis to background tasks.
+
+\afterpage{\clearpage
+\begin{landscape}
+\begin{figure}[p]
+\centering
+\includegraphics[width=0.95\linewidth,height=0.82\textheight,keepaspectratio]{images/fig4_1_architecture.png}
+\caption{System architecture of PromptLens}\label{fig:arch}
+\end{figure}
+\end{landscape}}
+
+\section{Modules}
+\subsection{Module 1: Reverse Proxy and Adapter Layer}
+Files: \code{proxy.py}, \code{provider\_config.py}, \code{adapter.py}, \code{cost.py}. This module exposes \code{POST /proxy/\{provider\}} and \code{POST /proxy/\{provider\}/\{subpath:path\}}. Each provider is described in a YAML file giving its base URL, chat path, authentication style, a request extractor, the paths to the reply and token fields in its response, and an \code{is\_free\_tier} flag. Because the adapters read these paths dynamically, a new provider needs a YAML file rather than new Python. When optimization is requested, \code{optimize\_request\_body()} runs before the upstream call and the response carries \code{X-PromptLens-Optimized} and \code{X-PromptLens-Tokens-Saved} headers. Cost is computed from a pricing file (input and output price per million tokens) and forced to \$0.00 for Ollama and free-tier providers. Logging and analysis run as FastAPI background tasks so they never delay the response. \emph{Input:} a provider request. \emph{Output:} the provider response plus a persisted \code{RequestLog}.
+
+\subsection{Module 2: Offline Prompt-Waste Analyzer}
+Files: \code{analyzer.py}, \code{analysis\_service.py}, \code{analyzer\_config.py}, \code{embedder.py}. The analyzer strips role prefixes such as \code{system:} and \code{user:} and then checks a prompt for three kinds of waste. \code{redundant\_sentences} finds exact duplicates after normalisation and semantic near-duplicates via embedding cosine similarity of at least 0.90 (only sentences of four or more words, capped at 200 embedded sentences per prompt); severity is high when 30\% or more of the prompt is wasted, medium at 10\% or more, otherwise low. \code{repeated\_content} catches runs of five or more blank lines, twenty or more consecutive spaces, or four or more repeated words, always with low severity. \code{verbose\_for\_template} groups successful requests by provider, model and the first five words of the prompt (a custom SQLite function, \code{template\_key()}) and flags members of groups of three or more whose input tokens are at least three times (medium) or five times (high) the group minimum. Re-running the analyzer is idempotent.
+
+\subsection{Module 3: Two-Tier Suggestion and Verification Engine}
+Files: \code{rewriter.py}, \code{suggestion\_service.py}, \code{optimizer\_client.py}. Tier~1 (\code{rule\_based}) fixes redundant sentences by removing the duplicate spans in reverse index order and fixes repeated content by collapsing whitespace and repeated words while leaving fenced code blocks alone; it costs no LLM call. Tier~2 (\code{llm\_rewrite}) handles \code{verbose\_for\_template} flags, sits behind the \code{ENABLE\_LLM\_REWRITE} feature flag, and uses a separate optimizer key and model. It generates a compressed rewrite, generates a verification reply from that rewrite, and compares the original reply with the verification reply using embedding cosine similarity. The suggestion is marked \code{ok} only when the similarity is at least 0.85, otherwise \code{not\_verified\_safe}. The cost of these internal calls is recorded in the \code{optimizer\_usage} table.
+
+\subsection{Module 4: Real-Time Pre-Flight Optimizer}
+Files: \code{prompt\_optimizer.py}, \code{fluff\_cleaner.py}, \code{campus\_compressor.py}. This module serves \code{POST /api/audit-prompt} and the in-flight optimization. It runs four stages in order: (1) conversational fluff removal, which strips greetings, polite filler and pleasantries outside fenced code blocks and repairs sentence capitalisation; (2) duplicate sentence removal; (3) repetition collapse; and (4) semantic compression with the local Campus-Compressor model, which runs when the feature flag is on, the provider is unset or \code{campus\_compressor}/\code{local}, and the text is at least 60 characters long. A safety guard compares the result with the original; if the optimized text is not shorter, the original is returned with zero tokens saved and an efficiency score of 100.
+
+\subsection{Module 5: Campus-Compressor Model}
+Files: \code{campus\_compressor.py}, \code{notebooks/campus\_compressor\_colab.ipynb}. Campus-Compressor is \code{google/flan-t5-small} fine-tuned on the CampusCompress-250 dataset. At start-up the application loads the model once into RAM as a singleton, so the first real request does not wait for a cold load. Section~\ref{sec:algos} and Chapter~\ref{chap:impl} give the decoding settings and training configuration.
+
+\subsection{Module 6: Dashboard}
+Folder: \code{frontend/src/}. The Overview tab has a filter bar (provider, date preset, day or hour buckets), summary cards for requests, tokens, cost and average latency, a time-series chart, a request table and a detail dialog. The Prompt Insights tab shows aggregate waste and savings, a ``Run Analysis'' button, a six-second auto-refresh toggle, a filterable flag table, a flag detail view with the suggestion and diff, and an export dialog. The Prompt Studio tab is a sandbox where a user selects a provider and model, pastes or loads a bloated prompt, calls the pre-flight endpoint and sees an efficiency badge (Highly Efficient at 85 or more, Moderate Waste at 65 or more, High Waste below 65), the detected flaw tags and a word-level diff with removed text struck through in red and replacements in green.
+
+\section{Algorithms and Techniques Used}\label{sec:algos}
+\subsection*{Rule-based fluff removal and duplicate detection}
+Deterministic rules are the cheapest and most predictable tool, so they run first. Patterns for greetings (``Hey ChatGPT'', ``Good morning''), polite filler (``I was wondering if you could kindly\ldots'') and pleasantries (``Thank you so much in advance'') are removed outside code blocks. Exact duplicates are found after normalising whitespace and case. We chose rules here because they are explainable: every removed phrase can be shown in the diff and recorded in a \code{FluffCleanResult}.
+
+\subsection*{Semantic near-duplicate detection}
+Exact matching misses a sentence that is repeated in other words. We embed sentences with all-MiniLM-L6-v2 and compare them with cosine similarity,
+\begin{equation}
+\mathrm{sim}(\mathbf{u},\mathbf{v}) = \frac{\mathbf{u}\cdot\mathbf{v}}{\lVert\mathbf{u}\rVert\,\lVert\mathbf{v}\rVert},
+\label{eq:cos}
+\end{equation}
+treating pairs with a similarity of at least 0.90 as near-duplicates. The model is small, runs on a CPU and is a standard choice for sentence similarity \cite{reimers2019,wang2020}.
+
+\subsection*{Template-outlier detection with SQL}
+Some prompts are not duplicated inside themselves but are far longer than other prompts built from the same template. Grouping by provider, model and the first five words and flagging members whose input tokens exceed three (or five) times the group minimum lets the database do the work, and it needs no model at all.
+
+\subsection*{Sequence-to-sequence compression with FLAN-T5}
+Following the text-to-text formulation of T5 \cite{raffel2020}, we cast compression as a task: the encoder reads \code{compress campus query:} followed by the bloated text, and the decoder writes the compressed text. We chose Flan-T5 \cite{chung2024} because it is already instruction-tuned and the 80M-parameter checkpoint fits a laptop CPU. Generation uses beam search with four beams, a no-repeat constraint on trigrams, a repetition penalty of 1.2, early stopping and a maximum length of 128 tokens.
+
+\subsection*{Semantic verification of rewrites}
+For Tier~2 suggestions we do not trust the rewrite until it has been tested: the reply to the rewritten prompt must be close to the original reply (cosine similarity of at least 0.85). The rule is simple and explainable, although it costs extra LLM calls, which are logged separately.
+
+\subsection*{Safety guard}
+The simplest algorithm is also the most important. After optimization the token counts are compared, and if the new prompt is not shorter the original is returned. This makes sure the optimizer can never make things worse in terms of tokens.
+
+\begin{lstlisting}[language={},caption={Pseudocode of the four-stage pre-flight optimizer},label={lst:optimizer}]
+function optimize(text, provider):
+    if len(text) < MIN_CHARS: return original(text)
+    t = clean_conversational_fluff(text)          # stage 1
+    t = remove_duplicate_sentences(t)             # stage 2
+    t = collapse_repeated_content(t)              # stage 3
+    if COMPRESSOR_ON and provider in (None, "campus_compressor", "local") \
+            and len(t) >= 60:
+        t = compress_with_local_model(t)          # stage 4 (FLAN-T5, CPU)
+    if tokens(t) >= tokens(text): return original(text)   # safety guard
+    return result(t, tokens_saved = tokens(text) - tokens(t))
+\end{lstlisting}
+
+\section{UML Diagrams}
+Figure~\ref{fig:usecase} shows who uses the system and for what. The class diagram in Figure~\ref{fig:class} lists the core backend models and services. Figure~\ref{fig:seq} follows one complaint through both the pre-flight and the in-flight path, and Figures~\ref{fig:act1} and~\ref{fig:act2} show the activity flows of the optimizer and of the training and audit pipelines.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.88\textwidth]{images/fig4_2_usecase.png}
+\caption{Use case diagram}\label{fig:usecase}
+\end{figure}
+
+\FloatBarrier
+\begin{landscape}
+\begin{figure}[p]
+\centering
+\includegraphics[width=0.95\linewidth,height=0.82\textheight,keepaspectratio]{images/fig4_3_class.png}
+\caption{Class diagram of core backend models and services}\label{fig:class}
+\end{figure}
+\end{landscape}
+
+\begin{landscape}
+\begin{figure}[p]
+\centering
+\includegraphics[width=0.98\linewidth,height=0.82\textheight,keepaspectratio]{images/fig4_4_sequence.png}
+\caption{Sequence diagram: pre-flight Clean Bloat, in-flight proxy and auto-audit}\label{fig:seq}
+\end{figure}
+\end{landscape}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[height=0.78\textheight,keepaspectratio]{images/fig4_5_activity1.png}
+\caption{Activity diagram 1: real-time pre-flight compression and proxy execution}\label{fig:act1}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\subfloat[Track A: training]{\includegraphics[width=0.27\textwidth]{images/fig4_6a_training.png}}\hspace{0.05\textwidth}
+\subfloat[Track B: batch audit and verification]{\includegraphics[width=0.52\textwidth]{images/fig4_6b_audit.png}}
+\caption{Activity diagram 2: model training (a), batch audit and tiered verification (b)}\label{fig:act2}
+\end{figure}
+
+\section{Database Design}
+PromptLens stores its data in five relational tables in SQLite, defined in \code{app/models.py} and shown in Figure~\ref{fig:er}. The database runs with \code{journal\_mode=WAL}, \code{synchronous=NORMAL} and \code{foreign\_keys=ON}; write-ahead logging lets readers and the single writer proceed concurrently \cite{sqlite}. A custom SQLite function \code{template\_key()} returns the first five words of a prompt and supports the template-outlier query.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{images/fig4_7_er.png}
+\caption{Entity-relationship diagram of the PromptLens database}\label{fig:er}
+\end{figure}
+
+\begin{table}[htbp]
+\centering
+\caption{Database tables and their roles}\label{tab:dbtables}
+{\tablefont
+\begin{tabular}{@{}p{3.3cm}p{10.5cm}@{}}
+\toprule
+\textbf{Table} & \textbf{Purpose and relationships}\\
+\midrule
+\code{requests} & Every proxied LLM request and response, with token counts, cost, latency, HTTP status and error text\\[3pt]
+\code{prompt\_analysis} & One row per analysed request (1:1) recording when it was analysed, with which analyzer version, and the number of flags\\[3pt]
+\code{prompt\_flags} & Zero or more flags per request (1:N): flag type, severity and a JSON detail payload\\[3pt]
+\code{suggestions} & At most one suggestion per flag (and many per request): method, rewritten text, estimated token savings, verification status and similarity score\\[3pt]
+\code{optimizer\_usage} & Telemetry (1:N per suggestion) for the internal \code{rewrite} and \code{verify} LLM calls: tokens, cost and latency\\
+\bottomrule
+\end{tabular}}
+\end{table}

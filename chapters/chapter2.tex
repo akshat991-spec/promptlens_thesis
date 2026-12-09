@@ -1,0 +1,52 @@
+\chapter{LITERATURE REVIEW}\label{chap:lit}
+\fontsize{12pt}{14pt}\selectfont
+\section{Background}
+\subsection*{Prompts, tokens and cost}
+Prompt-based interaction with large language models was popularised by work showing that a single pretrained model can be steered through natural-language instructions and examples \cite{brown2020,wei2022,liu2023}. Two later lines of work made prompts longer: chain-of-thought prompting asks the model to reason step by step, and in-context learning packs worked examples into the input. Longer prompts mean more tokens, and Chen et al.\ point out that the fees of commercial LLM APIs differ by as much as two orders of magnitude between models, so the cost of a large collection of queries can become significant \cite{chen2023}. They group the ways of reducing that cost into prompt adaptation, LLM approximation and LLM cascades. Prompt adaptation, shortening or selecting the input, is the family this project belongs to.
+
+\subsection*{Models used in this work}
+Almost every model in this thesis descends from the Transformer architecture \cite{vaswani2017}. The T5 family reframes every language task as text-to-text: the model reads a string and writes a string, so summarisation, translation and classification all share one interface \cite{raffel2020}. Flan-T5 checkpoints are T5 models that were further fine-tuned on a large collection of tasks phrased as instructions, and they are released in sizes from 80 million to 11 billion parameters \cite{chung2024}. The smallest one, flan-t5-small, is small enough to fine-tune on a free GPU and to run on a laptop CPU, which is why we chose it as the base of Campus-Compressor.
+
+To judge whether two pieces of text mean the same thing we use sentence embeddings. Sentence-BERT showed how to turn a BERT-style network into a siamese encoder that produces fixed-size sentence vectors which can be compared with cosine similarity \cite{reimers2019}. The specific embedding model we use, all-MiniLM-L6-v2, belongs to the MiniLM line, which compresses large Transformers by distilling their self-attention behaviour into a smaller student \cite{wang2020}. Finally, generated text is scored against reference text with ROUGE, which counts overlapping n-grams (ROUGE-1, ROUGE-2) and longest common subsequences (ROUGE-L) \cite{lin2004}. The models are loaded and run through the Hugging Face Transformers library \cite{wolf2020}.
+
+\section{Review of Related Work}
+Related work falls into three themes: methods that compress prompts, work on cost-aware use of LLMs, and tools that proxy, log and monitor LLM calls.
+
+\subsection*{Prompt compression}
+LLMLingua uses a small language model, such as GPT-2 small or LLaMA-7B, to estimate which tokens of a prompt carry little information and drops them, with a budget controller that decides how much to prune each part of the prompt. The authors report compression of up to 20x with little loss on four datasets (GSM8K, BBH, ShareGPT and Arxiv-March23) \cite{jiang2023}. The compressed output is token-level and, as the authors themselves note, can be hard for humans to read even though models cope with it. Selective Context takes a similar pruning route but scores lexical units (tokens, phrases or sentences) by their self-information under a base causal language model. The paper reports a 50\% reduction in context cost, with 36\% less inference memory and 32\% less inference time, at a small drop in BERTScore \cite{li2023}; it also lists the choice of the pruning threshold as an open problem. LLMLingua-2 frames compression as token classification with a Transformer encoder and trains it on data distilled from GPT-4, claiming a 3x to 6x speed-up over earlier compressors and a 1.6x to 2.9x end-to-end latency improvement at compression ratios of 2x to 5x \cite{pan2024}.
+
+All three keep a subset of the original tokens. That works well for long contexts such as reasoning demonstrations or documents. For a short complaint such as ``Respected Warden Sir, with folded hands I request\ldots'', the useful result is a rewritten sentence, and a human officer still has to read it afterwards.
+
+\subsection*{Cost-aware LLM usage}
+FrugalGPT studies how to use several LLMs economically. Its cascade tries cheaper models first and only escalates when the answer is not good enough, and it reports matching the best single model with up to 98\% lower cost on the benchmarks studied \cite{chen2023}. It reduces cost by choosing which model to call. It does not look at a given prompt and say why that prompt is wasteful.
+
+\subsection*{Gateways and observability tools}
+LiteLLM provides a Python SDK and a proxy server that lets applications call over a hundred LLM providers through the OpenAI request format, with spend tracking, virtual keys, rate limits and load balancing \cite{litellm}. Helicone is an open-source LLM observability platform and AI gateway that logs requests and tracks cost and latency across providers \cite{helicone}. Both address the ``who called what, and what did it cost'' question. In the documentation we reviewed, neither is described as analysing individual prompts for redundancy or shortening them with a small local model, which is the part that PromptLens adds.
+
+\begin{table}[htbp]
+\centering
+\caption{Summary of related work}\label{tab:related}
+{\tablefont
+\begin{tabular}{@{}p{0.9cm}p{2.2cm}p{5.0cm}p{5.4cm}@{}}
+\toprule
+\textbf{S.No.} & \textbf{Author / Year} & \textbf{Technique / Tool} & \textbf{Limitation for our setting}\\
+\midrule
+1 & Jiang et al., 2023 \cite{jiang2023} & LLMLingua: perplexity-based token pruning with a small LM and a budget controller & Token-level output is hard for humans to read; relies on a separate language model at run time; evaluated on benchmarks, not on short grievance text\\[4pt]
+2 & Li et al., 2023 \cite{li2023} & Selective Context: prunes tokens, phrases or sentences by self-information & Needs a pruning threshold; no guarantee that domain entities (room numbers, IDs) are kept\\[4pt]
+3 & Pan et al., 2024 \cite{pan2024} & LLMLingua-2: token classification distilled from GPT-4 & Extractive, so it can only keep or drop tokens; cannot rephrase polite, wordy prose into a compact sentence\\[4pt]
+4 & Chen et al., 2023 \cite{chen2023} & FrugalGPT: prompt adaptation, LLM approximation and cascades & Saves cost by model choice; gives no prompt-level waste diagnosis\\[4pt]
+5 & LiteLLM \cite{litellm} & Unified gateway with spend tracking and rate limits & Routing and cost focus; no prompt waste analysis or compression in the material reviewed\\[4pt]
+6 & Helicone \cite{helicone} & Open-source observability and AI gateway & Descriptive logging and analytics; does not itself rewrite prompts\\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\section{Research Gap}
+Putting these threads together, we found four things that the surveyed work does not provide in one place, and PromptLens is built around them.
+\begin{enumerate}
+\item \textbf{Readable, domain-aware compression.} Existing compressors prune tokens. Campus complaints need a short, readable rewrite that still contains the exact room, fee reference, course code or roll number. Campus-Compressor is a fine-tuned sequence-to-sequence model trained for precisely that, and we measure entity retention explicitly.
+\item \textbf{Zero-cost, on-device operation.} Several compressors depend on a larger helper model or a GPT-4-labelled corpus. We target an 80M-parameter model on a CPU so the audit path needs no paid API and no network.
+\item \textbf{Observability and optimization in one tool.} Gateways log and route; compressors compress. PromptLens sits in the request path, logs every call and can optimize the same call in flight.
+\item \textbf{Verified suggestions.} When an LLM rewrite is used at all, PromptLens regenerates the reply from the rewritten prompt and accepts the suggestion only when the two replies are semantically close (cosine similarity of at least 0.85), rather than trusting the rewrite blindly.
+\end{enumerate}
+A caution on numbers: the benchmarks in the cited papers (long contexts, different tasks, different metrics) are not the same as our campus-complaint test set, so we do not claim that our compression ratio is better or worse than theirs. The comparison in this thesis is against a rule-based baseline on our own data.

@@ -1,0 +1,65 @@
+\chapter{SYSTEM ANALYSIS}\label{chap:analysis}
+\fontsize{12pt}{14pt}\selectfont
+\section{Existing System}
+Previously, the campus complaint portal called the LLM API directly from its Node.js backend, sending fixed instructions plus raw student input. That approach had four clear drawbacks:
+\begin{itemize}
+\item \textbf{No visibility:} Provider consoles showed only overall totals, hiding per-prompt waste and latency.
+\item \textbf{Token bloat:} Greetings, apologies, and repeated sentences consumed free-tier quota needlessly.
+\item \textbf{Cloud dependency:} Using another cloud LLM to clean prompts would add cost, latency, and HTTP 429 failures.
+\item \textbf{Manual effort:} Finding duplicated or bloated prompts meant reading raw logs by hand.
+\end{itemize}
+
+\section{Proposed System}
+PromptLens replaces direct API calls with a local gateway that monitors and trims prompts:
+\begin{itemize}
+\item A reverse proxy configured via YAML files to log tokens, cost, and latency across five providers.
+\item Optional in-flight compression triggered by a request header or query parameter.
+\item An offline analyzer that flags repeated or overly long prompts and verifies suggested rewrites.
+\item A real-time pre-flight optimizer (\code{/api/audit-prompt}) running rules and Campus-Compressor on CPU.
+\item A React dashboard for analytics, waste insights, visual diffs, and prompt testing, wired into the complaint portal.
+\end{itemize}
+
+\section{Requirement Analysis}
+\subsection{Functional Requirements}
+\begin{itemize}
+\item \textbf{FR1--FR2:} Forward chat requests via \code{POST /proxy/\{provider\}} and log provider, model, prompt, reply, tokens, cost, latency, and status.
+\item \textbf{FR3--FR4:} Calculate cost from pricing tables (\$0.00 for local/free tiers) and support optional in-flight optimization.
+\item \textbf{FR5--FR6:} Flag duplicate sentences, repeated content, and unusually long template prompts, and reuse existing suggestions.
+\item \textbf{FR7--FR9:} Expose a pre-flight audit endpoint returning savings, efficiency score, flaws, and visual diffs, never returning a longer prompt.
+\end{itemize}
+
+\subsection{Non-Functional Requirements}
+\begin{itemize}
+\item \textbf{Performance:} Logging runs in the background; CPU pre-flight compression averages 3.1 seconds after a user pauses typing.
+\item \textbf{Usability:} Students see only a simple ``Clean Bloat'' alert; developers see word-level diffs.
+\item \textbf{Security:} API keys stay in configuration files, and pre-flight compression never sends text off-machine.
+\item \textbf{Reliability:} SQLite uses write-ahead logging (WAL), and the model pre-loads at startup for single-institution traffic.
+\end{itemize}
+
+\subsection{Hardware and Software Requirements}
+Table~\ref{tab:hwsw} lists the hardware, software, and external services used to build, train, and test PromptLens.
+\begin{table}[htbp]
+\centering
+\caption{Hardware and software requirements}\label{tab:hwsw}
+{\tablefont
+\begin{tabular}{@{}P{3.6cm}P{10.2cm}@{}}
+\toprule
+\textbf{Category} & \textbf{Requirement}\\
+\midrule
+Processor / RAM & Intel Core i5 (12th gen) or better; 8 GB RAM (CPU-only at run time)\\[3pt]
+Operating System & Windows 11 (compatible with Linux or macOS)\\[3pt]
+Languages / Frameworks & Python 3.11, FastAPI, PyTorch (CPU), Transformers; React + Vite\\[3pt]
+Database & SQLite (WAL mode) with SQLAlchemy\\[3pt]
+External APIs & Groq free tier; optional OpenAI, Anthropic, Gemini, or local Ollama\\[3pt]
+Training Environment & Google Colab with Tesla T4 GPU (one-time fine-tuning)\\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\FloatBarrier
+\section{Feasibility Study}
+\begin{itemize}
+\item \textbf{Technical:} Built on mature open-source tools (FastAPI, SQLite, React, Hugging Face) and runs on a standard laptop CPU.
+\item \textbf{Economic:} Zero operating cost using local models, SQLite, and free-tier API testing.
+\item \textbf{Operational:} Requires only two small portal integrations and falls back safely to local triage if PromptLens is offline.
+\end{itemize}

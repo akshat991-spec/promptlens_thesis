@@ -1,0 +1,72 @@
+\chapter{SYSTEM ANALYSIS}\label{chap:analysis}
+\fontsize{12pt}{14pt}\selectfont
+\section{Existing System}
+In the setup we started from, the complaint portal called the LLM provider directly from its Node.js backend. A prompt was assembled from fixed instructions plus whatever the student typed, and sent as-is. That arrangement is typical for small applications and it has predictable shortcomings:
+\begin{itemize}
+\item \textbf{No visibility.} The only record of usage was the provider's own console, which shows aggregate totals but not which prompt was wasteful, and not per-prompt latency.
+\item \textbf{Token bloat.} Greetings, apologies, filler and repeated sentences travelled to the model untouched, consuming input tokens and free-tier quota.
+\item \textbf{Dependency on the cloud.} Any attempt at rewriting prompts would itself need a cloud LLM call, adding cost, latency, and a second copy of the complaint text leaving the campus, and calls could still fail with HTTP 429 when limits were hit.
+\item \textbf{Manual effort.} Spotting duplicated or over-long prompts meant reading logs by hand.
+\end{itemize}
+
+\section{Proposed System}
+PromptLens replaces direct calls with a local gateway that observes and optimizes them. Its main features are as follows.
+\begin{itemize}
+\item A multi-provider reverse proxy with YAML-defined adapters, so adding a provider needs configuration, not new code, and with per-request token, cost and latency logging.
+\item In-flight optimization, switched on per request with a header or query parameter, that shortens the prompt before it is forwarded and reports the tokens saved in a response header.
+\item A background analyzer that flags redundant sentences, repeated content and verbose-for-template outliers, and a two-tier suggestion engine with semantic verification.
+\item A real-time pre-flight optimizer (\code{/api/audit-prompt}) that runs a four-stage cleaning pipeline ending in the on-device Campus-Compressor model.
+\item A React dashboard for usage analytics, waste insights, a before/after diff viewer, and an interactive Prompt Studio.
+\item Integration into the complaint portal in two modes, a ``Clean Bloat'' button as the student types and an in-flight ``AI Auto-Triage'' path.
+\end{itemize}
+Compared with the existing system, the proposed one adds observability, removes a large part of the waste without leaving the machine, and keeps every change inspectable through the diff viewer.
+
+\section{Requirement Analysis}
+\subsection{Functional Requirements}
+\begin{itemize}
+\item \textbf{FR1:} The system shall forward chat requests to the configured provider through \code{POST /proxy/\{provider\}} (and sub-paths) and return the provider's response.
+\item \textbf{FR2:} The system shall record, for every proxied request, the provider, model, prompt, reply, token counts, cost, latency, status code and any error.
+\item \textbf{FR3:} The system shall compute cost from a pricing table and report zero cost for free-tier and local providers.
+\item \textbf{FR4:} The system shall optionally optimize a request body in flight when asked to, and expose the saving in a response header.
+\item \textbf{FR5:} The system shall analyze logged requests and raise flags for redundant sentences, repeated content and verbose-for-template prompts.
+\item \textbf{FR6:} The system shall generate rewrite suggestions for a flag, reusing an existing suggestion if one has already been created.
+\item \textbf{FR7:} The system shall expose a pre-flight endpoint that returns an optimized prompt, tokens saved, an efficiency score, the flaws detected and explanations.
+\item \textbf{FR8:} The dashboard shall present summary statistics, a time series, request details, flags, suggestions and a visual diff.
+\item \textbf{FR9:} The system shall never return a pre-flight result that is longer than the original prompt.
+\end{itemize}
+
+\subsection{Non-Functional Requirements}
+\begin{itemize}
+\item \textbf{Performance:} Logging and analysis must not slow down the proxied call, so they run after the response is returned. The pre-flight path runs on a CPU; in our measurements it takes about 3.1 seconds per prompt on average, which is acceptable because the portal triggers it only after the user pauses typing.
+\item \textbf{Usability:} A student should see at most a small alert and a single ``Clean Bloat'' button. A developer should be able to understand a flagged prompt from the highlighted diff alone.
+\item \textbf{Security:} Provider keys and the optimizer key are supplied through configuration rather than written into code. The pre-flight and audit path needs no cloud key at all, so complaint text does not have to leave the machine for compression.
+\item \textbf{Reliability and scalability:} SQLite runs in write-ahead-log mode to cope with concurrent reads and writes. The model is loaded once at start-up to avoid a cold-start delay on the first request. The design targets a single institution's traffic, not internet-scale load.
+\end{itemize}
+
+\subsection{Hardware and Software Requirements}
+Table~\ref{tab:hwsw} lists the hardware, software, database, and external service environment used to build, train, and evaluate PromptLens.
+\begin{table}[htbp]
+\centering
+\caption{Hardware and software requirements}\label{tab:hwsw}
+{\tablefont
+\begin{tabular}{@{}P{3.6cm}P{10.2cm}@{}}
+\toprule
+\textbf{Category} & \textbf{Requirement}\\
+\midrule
+Processor / RAM & Intel Core i5 (12th gen) class CPU or better; 8 GB RAM (CPU-only, no GPU needed at run time)\\[3pt]
+Operating System & Windows 11 (development and evaluation machine); Linux or macOS should also work\\[3pt]
+Languages and Frameworks & Python 3.11, FastAPI, PyTorch (CPU build), Hugging Face Transformers; JavaScript with React and Vite for the dashboard\\[3pt]
+Database & SQLite (WAL mode) accessed through SQLAlchemy\\[3pt]
+External Services / APIs & Groq free tier (used in testing); optional OpenAI, Anthropic, Gemini; optional local Ollama server\\[3pt]
+Training Environment & Google Colab with a Tesla T4 GPU (one-time fine-tuning)\\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\FloatBarrier
+\section{Feasibility Study}
+\begin{itemize}
+\item \textbf{Technical feasibility:} Every component is open source and mature (FastAPI, SQLite, React, Hugging Face). The one non-trivial skill, fine-tuning a sequence-to-sequence model, was possible on the free Colab T4. Inference runs on an ordinary laptop CPU, as the results in Chapter~\ref{chap:results} show.
+\item \textbf{Economic feasibility:} The operating cost is \$0.00. The compressor and embedding model run locally, the dashboard is static, the database is a single file, and the only external calls in our tests used a free-tier key.
+\item \textbf{Operational feasibility:} The downstream portal needs two small changes (a debounced call and an extra header), and fails safe: if PromptLens is offline, the portal falls back to its local triage. End users do not need training.
+\end{itemize}

@@ -1,0 +1,29 @@
+\babel@toc {english}{}\relax 
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\contentsline {figure}{\numberline {4.1}{\ignorespaces System architecture of PromptLens}}{14}{}%
+\contentsline {figure}{\numberline {4.2}{\ignorespaces Use case diagram}}{19}{}%
+\contentsline {figure}{\numberline {4.3}{\ignorespaces Class diagram of core backend models and services}}{20}{}%
+\contentsline {figure}{\numberline {4.4}{\ignorespaces Sequence diagram: pre-flight Clean Bloat, in-flight proxy and auto-audit}}{21}{}%
+\contentsline {figure}{\numberline {4.5}{\ignorespaces Activity diagram 1: real-time pre-flight compression and proxy execution}}{23}{}%
+\contentsline {figure}{\numberline {4.6}{\ignorespaces Activity diagram 2: model training (a), batch audit and tiered verification (b)}}{24}{}%
+\contentsline {subfigure}{\numberline {(a)}{\ignorespaces {Track A: training}}}{24}{}%
+\contentsline {subfigure}{\numberline {(b)}{\ignorespaces {Track B: batch audit and verification}}}{24}{}%
+\contentsline {figure}{\numberline {4.7}{\ignorespaces Entity-relationship diagram of the PromptLens database}}{24}{}%
+\addvspace {10\p@ }
+\contentsline {figure}{\numberline {5.1}{\ignorespaces Prompt Insights: flagged request and audit diagnosis with the removed text struck through}}{29}{}%
+\contentsline {figure}{\numberline {5.2}{\ignorespaces Visual diff viewer showing removed and updated tokens}}{29}{}%
+\contentsline {figure}{\numberline {5.3}{\ignorespaces Clean rewrite panel with one-click copy}}{30}{}%
+\contentsline {figure}{\numberline {5.4}{\ignorespaces Campus complaint portal showing the AI triage advisory powered through the PromptLens gateway}}{30}{}%
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\contentsline {figure}{\numberline {7.1}{\ignorespaces Campus-Compressor training loss curve (Colab T4, FP32)}}{35}{}%
+\contentsline {figure}{\numberline {7.2}{\ignorespaces Mean tokens per validation prompt at each stage}}{36}{}%
+\contentsline {figure}{\numberline {7.3}{\ignorespaces Mean token reduction by category: rules only versus rules plus Campus-Compressor}}{36}{}%
+\contentsline {figure}{\numberline {7.4}{\ignorespaces Exact entity retention by category}}{37}{}%
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\addvspace {10\p@ }

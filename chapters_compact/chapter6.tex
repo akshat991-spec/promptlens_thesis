@@ -1,0 +1,64 @@
+\chapter{TESTING AND VALIDATION}\label{chap:testing}
+\fontsize{12pt}{14pt}\selectfont
+\section{Testing Strategy}
+We tested PromptLens with offline unit and integration tests (in-memory SQLite, mocked providers, \code{FakeEmbedder}, and \code{FakeOptimizerClient}), two standalone scripts running the real fine-tuned model, and team end-to-end portal tests (no external user study was conducted).
+
+Running \code{pytest -k "not test\_client" -q} passed \textbf{45 of 46 tests} in 28.42 seconds (1 test needing an online model download was skipped; Table~\ref{tab:testmods}).
+
+\begin{table}[H]
+\centering
+\caption{Automated test modules}\label{tab:testmods}
+{\tablefont
+\begin{tabular}{@{}P{4.0cm}P{1.1cm}P{8.7cm}@{}}
+\toprule
+\textbf{Module} & \textbf{Tests} & \textbf{What it verifies}\\
+\midrule
+\code{test\_adapters.py} & 6 & YAML extraction for all five providers\\[3pt]
+\code{test\_analyzer.py} & 9 & Cleaning, duplicates, template bounds, idempotency (1 skipped offline)\\[3pt]
+\code{test\_api.py} & 7 & Summary math, validation, timeline gap filling, analyze flow\\[3pt]
+\code{test\_audit\_prompt.py} & 9 & Fluff rules, code safety, audit endpoint, live optimize header/query\\[3pt]
+\code{test\_cost.py} & 3 & Token pricing and \$0.00 Ollama cost\\[3pt]
+\code{test\_endpoints.py} & 3 & Unknown provider, rejected streaming, mocked upstream calls\\[3pt]
+\code{test\_suggestions.py} & 9 & Rule fixes, code protection, LLM guard rails, usage persistence\\
+\midrule
+\textbf{Total} & \textbf{46} & \textbf{45 passed, 1 skipped, 0 failed}\\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\section{Test Cases}
+{\tablefont
+\setlength{\LTpre}{0pt}
+\begin{longtable}{@{}P{0.85cm}P{2.75cm}P{3.1cm}P{3.1cm}P{1.75cm}P{1.15cm}@{}}
+\caption{Test cases and outcomes}\label{tab:testcases}\\
+\toprule
+\textbf{ID} & \textbf{Test description} & \textbf{Input} & \textbf{Expected result} & \textbf{Actual result} & \textbf{Status}\\
+\midrule
+\endfirsthead
+\toprule
+\textbf{ID} & \textbf{Test description} & \textbf{Input} & \textbf{Expected result} & \textbf{Actual result} & \textbf{Status}\\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+TC1 & Exact duplicates, short ignored & Repeated long and short sentences & Long flagged; short ($<$4 words) ignored & As expected & Pass\\[3pt]
+TC2 & Fluff cleaner on filler & Polite greeting + request & Filler removed; request kept & As expected & Pass\\[3pt]
+TC3 & Code blocks preserved & Fenced code containing ``hello'' & Code block unchanged & As expected & Pass\\[3pt]
+TC4 & Repeated spaces protect code & Spaces inside and outside code block & Only outside text collapsed & As expected & Pass\\[3pt]
+TC5 & Longer LLM rewrite rejected & Rewrite longer than original & Rejected by guard rail & As expected & Pass\\[3pt]
+TC6 & Rule fix makes no LLM call & Rule-based suggestion request & Zero optimizer calls logged & As expected & Pass\\[3pt]
+TC7 & Idempotent suggestions & Same flag requested twice & Same row returned & As expected & Pass\\[3pt]
+TC8 & Usage persists on error & Failure after rewrite call & Optimizer usage saved & As expected & Pass\\[3pt]
+TC9 & Streaming rejected & Streaming flag enabled & Rejected before upstream call & As expected & Pass\\[3pt]
+TC10 & Ollama cost & Request to Ollama & Cost reported as \$0.00 & As expected & Pass\\[3pt]
+TC11 & Timeline gap filling & Date range with empty days & Missing buckets zero-filled & As expected & Pass\\[3pt]
+TC12 & Real embedding model & Real sentence-transformers model & Near-duplicates detected & Skipped (offline) & Skipped\\
+\end{longtable}}
+
+\section{Bugs Found and Fixes}\label{sec:bugs}
+\begin{itemize}
+\item \textbf{FP16 training collapse:} Half precision gave NaN validation loss on T4; switching to FP32 (\code{fp16=False}) fixed convergence.
+\item \textbf{Tokenizer overflow:} Filtering $-100$ padding IDs before decoding fixed a Python 3.13 fast-tokenizer \code{OverflowError}.
+\item \textbf{Transformers API \& cold start:} Updated trainer argument to \code{processing\_class=tokenizer} and pre-loaded the model at startup (eliminating a 15--34s first-request wait).
+\item \textbf{Portal UI \& weak baseline:} Hid the ``Clean Bloat'' banner once auto-triage applied, and added Campus-Compressor after regex rules proved too weak on polite campus prose (Section~\ref{sec:discussion}).
+\end{itemize}

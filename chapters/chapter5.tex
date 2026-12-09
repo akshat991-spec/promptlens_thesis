@@ -1,0 +1,145 @@
+\chapter{IMPLEMENTATION}\label{chap:impl}
+\fontsize{12pt}{14pt}\selectfont
+\section{Technology Stack}
+The choices below were driven by three constraints: everything must run on one ordinary machine, nothing may cost money, and each component should be easy to test offline.
+
+\begin{table}[htbp]
+\centering
+\caption{Technology stack}\label{tab:stack}
+{\tablefont
+\begin{tabular}{@{}p{2.0cm}p{6.2cm}p{5.6cm}@{}}
+\toprule
+\textbf{Layer} & \textbf{Technology} & \textbf{Purpose}\\
+\midrule
+Frontend & React 19.2, Vite 8.3, Recharts 3.10, plain CSS, native \code{fetch()} with \code{AbortController} & Dashboard with Overview, Prompt Insights and Prompt Studio tabs; abortable requests so stale responses never overwrite newer ones\\[3pt]
+Backend & Python, FastAPI ($\geq$0.103), Uvicorn ($\geq$0.23), Pydantic v2 and Pydantic Settings, HTTPX ($\geq$0.25), PyYAML & Asynchronous API and reverse proxy, typed request/response models, YAML-driven provider configuration\\[3pt]
+Models / APIs & PyTorch (CPU), Hugging Face Transformers, \code{google/flan-t5-small}, \code{sentence-transformers} (\code{all-MiniLM-L6-v2}); providers OpenAI, Anthropic, Gemini, Groq, Ollama & On-device compression, embedding similarity, and optional upstream LLM calls\\[3pt]
+Storage & SQLite (WAL) with SQLAlchemy ($\geq$2.0.20) and a custom \code{template\_key()} function & Telemetry, flags, suggestions and optimizer usage\\[3pt]
+Training & Google Colab (Tesla T4), \code{datasets}, \code{accelerate}, \code{evaluate}, \code{rouge\_score}, \code{matplotlib} & One-time fine-tuning and evaluation of the compressor\\[3pt]
+Testing & Pytest ($\geq$7.4), \code{pytest-asyncio}, \code{FakeEmbedder}, \code{FakeOptimizerClient} & Offline unit and integration tests with mocks\\[3pt]
+Deployment & Local machine; FastAPI on port 8000, Vite dev server on 5173 & Single-node, zero-cost deployment\\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\section{Development Environment}
+Development and evaluation were done on a Windows 11 laptop (12th-generation Intel Core i5-1235U, 8 GB RAM) with Python 3.11.9 in a virtual environment and the standard Node.js tool chain for the front ends. The compressor was fine-tuned on Google Colab with a T4 GPU, exported as a \code{model.safetensors} file of about 308 MB and then copied into the project. Automated checks are run with pytest, and Colab notebooks hold the training and evaluation steps so they can be repeated.
+
+\section{Module-wise Implementation}
+The listings in this section are simplified sketches that show the logic and the parameter values that were actually used; the full source is in the project repository.
+
+\subsection{Proxy and adapters}
+Each provider is a YAML file with the keys listed in Table~\ref{tab:yaml}. The proxy loads these files at startup, picks the file named in the URL, extracts the messages with the configured extractor, optionally optimizes them, calls the upstream service with a shared asynchronous HTTP client (60-second timeout), measures latency, reads token usage from the configured response paths, and schedules logging.
+
+\begin{table}[htbp]
+\centering
+\caption{Keys of a provider YAML file}\label{tab:yaml}
+{\tablefont
+\begin{tabular}{@{}p{4.2cm}p{9.6cm}@{}}
+\toprule
+\textbf{Key} & \textbf{Meaning}\\
+\midrule
+\code{base\_url}, \code{chat\_path} & Where the provider's chat endpoint lives\\
+\code{default\_model} & Model used when the request names none (optional)\\
+\code{auth\_style} & How the API key is attached to the upstream request\\
+\code{request\_extractor} & How to find the prompt messages in the request body\\
+\code{response\_paths} & Dot-paths to the reply text and the input/output token counts\\
+\code{is\_free\_tier} & When true, cost is reported as \$0.00\\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{lstlisting}[caption={Simplified flow of the proxy endpoint},label={lst:proxy}]
+@router.post("/proxy/{provider}")
+async def proxy(provider: str, request: Request, background: BackgroundTasks):
+    cfg = load_provider(provider)              # from providers/*.yaml
+    body = await request.json()
+    saved = 0
+    if wants_optimize(request):                # header or ?optimize=true
+        body, saved = optimize_request_body(body, cfg)
+    t0 = time.perf_counter()
+    upstream = await client.post(cfg.url, json=body, headers=auth(cfg))
+    latency_ms = (time.perf_counter() - t0) * 1000
+    data = upstream.json()
+    cost = 0.0 if cfg.is_free_tier else calculate_cost(cfg, data)
+    background.add_task(save_log_to_db, provider, body, data, cost, latency_ms)
+    return JSONResponse(data, headers={
+        "X-PromptLens-Optimized": str(saved > 0).lower(),
+        "X-PromptLens-Tokens-Saved": str(saved)})
+\end{lstlisting}
+
+\subsection{Analyzer and suggestion engine}
+The analyzer is a pure function over a prompt plus a thin service that reads unanalysed requests in batches of 50 and stores flags. The embedder is wrapped behind a small interface so that tests can replace it with a fake one, which is what lets the whole suite run offline. The suggestion service is idempotent: asking twice for the same flag returns the same suggestion, and the optimizer's internal calls are recorded even if a later step fails.
+
+\subsection{Pre-flight optimizer and Campus-Compressor}
+Stage 4 loads the fine-tuned model once and calls it with the settings below. A last clean-up step trims stray trailing punctuation that the decoder sometimes produces and makes sure the sentence ends properly.
+
+\begin{lstlisting}[caption={Decoding settings used by \texttt{compress\_with\_local\_model}},label={lst:decode}]
+inputs = tokenizer("compress campus query: " + text,
+                   return_tensors="pt", truncation=True, max_length=256)
+with torch.no_grad():
+    out = model.generate(
+        **inputs,
+        num_beams=4,
+        no_repeat_ngram_size=3,
+        repetition_penalty=1.2,
+        length_penalty=1.0,
+        early_stopping=True,
+        max_length=128,
+    )
+text = tokenizer.decode(out[0], skip_special_tokens=True)
+\end{lstlisting}
+
+\subsection{Fine-tuning pipeline}
+The dataset has 250 bloated-to-compressed pairs. Each record stores an \code{id}, a \code{category}, the \code{bloated\_prompt}, the \code{compressed\_prompt}, the list of \code{entities\_preserved} and the \code{token\_reduction\_pct}. The pairs were produced through teacher--student distillation, in which a stronger model writes the compressed target, and every record carries the entities that must survive compression. The split is 85\% training (212) and 15\% validation (38) with seed 42.
+
+\begin{lstlisting}[caption={Fine-tuning configuration (hyperparameters actually used; other arguments omitted)},label={lst:train}]
+args = Seq2SeqTrainingArguments(
+    learning_rate=5e-4,
+    weight_decay=0.01,
+    per_device_train_batch_size=8,
+    num_train_epochs=5,
+    fp16=False,   # FP32: FP16 gave NaN validation loss on T4
+    # ... remaining arguments omitted ...
+)
+# inputs : "compress campus query: " + bloated_prompt (max 256 tokens)
+# targets: compressed_prompt (max 128 tokens)
+trainer = Seq2SeqTrainer(model=model, args=args, processing_class=tokenizer,
+                         train_dataset=train_ds, eval_dataset=val_ds, ...)
+\end{lstlisting}
+
+Two engineering problems cost us time and are worth recording (Section~\ref{sec:bugs} repeats them as bugs). First, training in FP16 produced a training loss of exactly zero and a NaN validation loss; the T5 cross-attention and layer normalisation underflowed on the T4, and switching to FP32 fixed it. Second, when decoding validation predictions the padding value $-100$ must be replaced before the tokenizer is called, otherwise the Rust-based fast tokenizer raised an \code{OverflowError} on Python 3.13.
+
+\subsection{Dashboard and integration}
+The dashboard talks to the API through \code{fetch()} with an \code{AbortController}, so switching a filter cancels the previous request. In the complaint portal, \code{RaiseComplaint.jsx} calls \code{services/aiService.js}, which waits 700 ms after the student stops typing and, once the description has at least 25 characters, posts it to \code{/api/audit-prompt} with provider \code{campus\_compressor} and model \code{flan-t5-small}. If tokens were saved, a ``PromptLens Bloat Alert'' appears with a ``Clean Bloat'' button and a dismiss control; the alert is hidden once the AI auto-triage has been applied so the user never sees two banners. In the in-flight mode, the portal's Node backend sends its triage call (model \code{openai/gpt-oss-120b}) to \code{http://localhost:8000/proxy/groq} with the header \code{X-PromptLens-Optimize: true}, reads \code{x-promptlens-tokens-saved} from the reply, and falls back to its local triage function if PromptLens is unreachable.
+
+\section{User Interface}
+Figure~\ref{fig:ui1} shows the Prompt Insights tab: a flagged request is listed with its severity, the detected issue, the target API and model, a prompt snippet and the estimated waste, and opening the request gives an audit diagnosis in plain words. In this example the analyzer found that sentence 26 duplicates sentence 25 and sentence 28 duplicates sentence 27, which wastes about 40 tokens, 7.8\% of the prompt.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.78\textwidth]{images/fig5_1_insights.png}
+\caption{Prompt Insights: flagged request and audit diagnosis with the removed text struck through}\label{fig:ui1}
+\end{figure}
+
+The visual diff in Figure~\ref{fig:ui2} marks removed text in red and the updated text in green inside the full prompt, and reports the estimated saving (42 tokens for this request; the diagnosis above states 40 because the two views use slightly different estimates). Figure~\ref{fig:ui3} shows the clean rewrite panel, where the cleaned prompt can be copied with one click while the structured JSON instructions are kept intact.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.92\textwidth]{images/fig5_2_diff.png}
+\caption{Visual diff viewer showing removed and updated tokens}\label{fig:ui2}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.92\textwidth]{images/fig5_3_rewrite.png}
+\caption{Clean rewrite panel with one-click copy}\label{fig:ui3}
+\end{figure}
+
+Figure~\ref{fig:ui4} shows the downstream portal. The student has typed a short report about a broken pipe, and the AI Triage Advisory underneath, produced through the PromptLens gateway, suggests the Infrastructure department with high confidence and medium priority, gives the officer a one-line preview, lists the missing details that would help, and proposes a formally polished title and description that the student can apply with one click.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{images/fig5_4_portal.png}
+\caption{Campus complaint portal showing the AI triage advisory powered through the PromptLens gateway}\label{fig:ui4}
+\end{figure}

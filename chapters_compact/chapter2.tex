@@ -1,0 +1,46 @@
+\chapter{LITERATURE REVIEW}\label{chap:lit}
+\fontsize{12pt}{14pt}\selectfont
+\section{Background}
+\subsection*{Prompts, tokens and cost}
+Prompting lets pretrained language models perform new tasks from plain instructions and examples \cite{brown2020,wei2022,liu2023}. Techniques like step-by-step reasoning and few-shot examples make prompts much longer, increasing token bills and latency. Chen et al.\ \cite{chen2023} group cost-reduction methods into shortening prompts, approximating models, and cascading across models; PromptLens focuses on shortening prompts.
+
+\subsection*{Models used in this work}
+These models build on Transformers \cite{vaswani2017}. T5 treats NLP tasks as text-to-text \cite{raffel2020}, and Flan-T5 fine-tunes T5 on instruction tasks down to the 80M-parameter \code{flan-t5-small} that runs on a laptop CPU \cite{chung2024}. Sentence-BERT compares sentence vectors via cosine similarity \cite{reimers2019}; we use \code{all-MiniLM-L6-v2} \cite{wang2020} via Hugging Face Transformers \cite{wolf2020} and evaluate outputs with ROUGE \cite{lin2004}.
+
+\section{Review of Related Work}
+\subsection*{Prompt compression}
+LLMLingua \cite{jiang2023}, Selective Context \cite{li2023}, and LLMLingua-2 \cite{pan2024} score and drop less-informative tokens from long documents or reasoning chains, cutting prompt size by 2x to 20x. However, all three are extractive: they only keep or delete existing words. For short, emotional student complaints, deleting random words leaves broken sentences and risks losing room numbers or fee IDs; a readable rewrite is needed instead.
+
+\subsection*{Cost-aware LLM usage}
+FrugalGPT \cite{chen2023} lowers API bills by trying cheaper models first and escalating only when needed. It selects which model to call rather than diagnosing or trimming waste inside individual prompts.
+
+\subsection*{Gateways and observability tools}
+LiteLLM \cite{litellm} and Helicone \cite{helicone} act as gateways that route requests across providers and log usage, cost, and latency. Neither tool automatically inspects logged prompts for redundancy or compresses them locally on a CPU. Table~\ref{tab:related} summarizes these tools.
+
+\begin{table}[htbp]
+\centering
+\caption{Summary of related work}\label{tab:related}
+{\tablefont
+\begin{tabular}{@{}P{0.9cm}P{2.2cm}P{5.0cm}P{5.4cm}@{}}
+\toprule
+\textbf{S.No.} & \textbf{Author / Year} & \textbf{Technique / Tool} & \textbf{Limitation for our setting}\\
+\midrule
+1 & Jiang et al., 2023 \cite{jiang2023} & LLMLingua: token pruning with a small LM & Hard for humans to read; designed for long benchmarks, not short complaints\\[4pt]
+2 & Li et al., 2023 \cite{li2023} & Selective Context: prunes units by self-information & Needs threshold tuning; no guarantee key entities survive\\[4pt]
+3 & Pan et al., 2024 \cite{pan2024} & LLMLingua-2: token classification from GPT-4 & Extractive only; cannot rephrase wordy polite prose cleanly\\[4pt]
+4 & Chen et al., 2023 \cite{chen2023} & FrugalGPT: model cascading & Saves cost by model choice; no prompt waste diagnosis\\[4pt]
+5 & LiteLLM \cite{litellm} & Unified proxy with spend tracking & Routing focus; no prompt waste analysis or local compression\\[4pt]
+6 & Helicone \cite{helicone} & LLM observability and gateway & Descriptive analytics only; does not rewrite prompts\\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\FloatBarrier
+\section{Research Gap}
+PromptLens addresses four gaps left by prior work (evaluated against a rule-based baseline on our campus dataset):
+\begin{enumerate}
+\item \textbf{Domain-aware compression:} Rewriting campus complaints clearly while keeping room numbers, roll numbers, and fee IDs intact.
+\item \textbf{Zero-cost CPU execution:} Running an 80M-parameter model locally with no paid API or network dependency.
+\item \textbf{Observability and compression combined:} Logging every call and optimizing it through one gateway.
+\item \textbf{Verified LLM suggestions:} Accepting cloud rewrites only when reply similarity is $\geq 0.85$.
+\end{enumerate}

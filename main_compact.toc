@@ -1,0 +1,74 @@
+\babel@toc {english}{}\relax 
+\contentsline {chapter}{Recommendation}{ii}{}%
+\contentsline {chapter}{Certificate}{iii}{}%
+\contentsline {chapter}{Declaration}{iv}{}%
+\contentsline {chapter}{Acknowledgement}{v}{}%
+\contentsline {chapter}{Abstract}{vi}{}%
+\contentsline {chapter}{List of Figures}{x}{}%
+\contentsline {chapter}{List of Tables}{xi}{}%
+\contentsline {chapter}{List of Symbols}{xii}{}%
+\contentsline {chapter}{List of Abbreviations}{xiii}{}%
+\contentsline {chapter}{\numberline {1}INTRODUCTION}{1}{}%
+\contentsline {section}{\numberline {1.1}Overview}{1}{}%
+\contentsline {section}{\numberline {1.2}Motivation}{1}{}%
+\contentsline {section}{\numberline {1.3}Objectives}{1}{}%
+\contentsline {section}{\numberline {1.4}Problem Statement}{2}{}%
+\contentsline {section}{\numberline {1.5}Proposed Methodology}{2}{}%
+\contentsline {section}{\numberline {1.6}Scope and Limitations}{2}{}%
+\contentsline {section}{\numberline {1.7}Organization of the Thesis}{2}{}%
+\contentsline {chapter}{\numberline {2}LITERATURE REVIEW}{3}{}%
+\contentsline {section}{\numberline {2.1}Background}{3}{}%
+\contentsline {section}{\numberline {2.2}Review of Related Work}{3}{}%
+\contentsline {section}{\numberline {2.3}Research Gap}{4}{}%
+\contentsline {chapter}{\numberline {3}SYSTEM ANALYSIS}{5}{}%
+\contentsline {section}{\numberline {3.1}Existing System}{5}{}%
+\contentsline {section}{\numberline {3.2}Proposed System}{5}{}%
+\contentsline {section}{\numberline {3.3}Requirement Analysis}{6}{}%
+\contentsline {subsection}{\numberline {3.3.1}Functional Requirements}{6}{}%
+\contentsline {subsection}{\numberline {3.3.2}Non-Functional Requirements}{6}{}%
+\contentsline {subsection}{\numberline {3.3.3}Hardware and Software Requirements}{6}{}%
+\contentsline {section}{\numberline {3.4}Feasibility Study}{7}{}%
+\contentsline {chapter}{\numberline {4}SYSTEM DESIGN}{8}{}%
+\contentsline {section}{\numberline {4.1}System Architecture}{8}{}%
+\contentsline {section}{\numberline {4.2}Modules}{9}{}%
+\contentsline {subsection}{\numberline {4.2.1}Module 1: Reverse Proxy and Adapter Layer}{9}{}%
+\contentsline {subsection}{\numberline {4.2.2}Module 2: Offline Prompt-Waste Analyzer}{9}{}%
+\contentsline {subsection}{\numberline {4.2.3}Module 3: Two-Tier Suggestion and Verification Engine}{9}{}%
+\contentsline {subsection}{\numberline {4.2.4}Module 4: Real-Time Pre-Flight Optimizer}{9}{}%
+\contentsline {subsection}{\numberline {4.2.5}Module 5: Campus-Compressor Model}{9}{}%
+\contentsline {subsection}{\numberline {4.2.6}Module 6: Dashboard}{9}{}%
+\contentsline {section}{\numberline {4.3}Algorithms and Techniques Used}{10}{}%
+\contentsline {section}{\numberline {4.4}UML Diagrams}{10}{}%
+\contentsline {section}{\numberline {4.5}Database Design}{15}{}%
+\contentsline {chapter}{\numberline {5}IMPLEMENTATION}{16}{}%
+\contentsline {section}{\numberline {5.1}Technology Stack}{16}{}%
+\contentsline {section}{\numberline {5.2}Development Environment}{16}{}%
+\contentsline {section}{\numberline {5.3}Module-wise Implementation}{16}{}%
+\contentsline {subsection}{\numberline {5.3.1}Proxy and adapters}{16}{}%
+\contentsline {subsection}{\numberline {5.3.2}Analyzer and suggestion engine}{17}{}%
+\contentsline {subsection}{\numberline {5.3.3}Pre-flight optimizer and Campus-Compressor}{17}{}%
+\contentsline {subsection}{\numberline {5.3.4}Fine-tuning pipeline}{18}{}%
+\contentsline {subsection}{\numberline {5.3.5}Dashboard and integration}{18}{}%
+\contentsline {section}{\numberline {5.4}User Interface}{18}{}%
+\contentsline {chapter}{\numberline {6}TESTING AND VALIDATION}{21}{}%
+\contentsline {section}{\numberline {6.1}Testing Strategy}{21}{}%
+\contentsline {section}{\numberline {6.2}Test Cases}{21}{}%
+\contentsline {section}{\numberline {6.3}Bugs Found and Fixes}{22}{}%
+\contentsline {chapter}{\numberline {7}RESULTS AND ANALYSIS}{23}{}%
+\contentsline {section}{\numberline {7.1}Experimental Setup}{23}{}%
+\contentsline {section}{\numberline {7.2}Results}{23}{}%
+\contentsline {subsection}{\numberline {7.2.1}Training behaviour and model quality}{23}{}%
+\contentsline {subsection}{\numberline {7.2.2}Rule-based baseline versus the full pipeline}{24}{}%
+\contentsline {subsection}{\numberline {7.2.3}Per-category results}{24}{}%
+\contentsline {subsection}{\numberline {7.2.4}Sample outputs}{26}{}%
+\contentsline {subsection}{\numberline {7.2.5}Live telemetry and integration}{26}{}%
+\contentsline {subsection}{\numberline {7.2.6}Comparison with alternatives}{26}{}%
+\contentsline {section}{\numberline {7.3}Analysis and Discussion}{26}{}%
+\contentsline {chapter}{\numberline {8}CONCLUSION AND FUTURE SCOPE}{28}{}%
+\contentsline {section}{\numberline {8.1}Conclusion}{28}{}%
+\contentsline {section}{\numberline {8.2}Limitations}{28}{}%
+\contentsline {section}{\numberline {8.3}Future Scope}{29}{}%
+\contentsline {chapter}{\numberline {A}REST API REFERENCE}{30}{}%
+\contentsline {chapter}{\numberline {B}DATASET RECORD SCHEMA}{31}{}%
+\contentsline {chapter}{\numberline {C}KEY CONFIGURATION FLAGS}{32}{}%
+\contentsline {chapter}{REFERENCES}{33}{}%

@@ -1,0 +1,48 @@
+\chapter{REST API REFERENCE}
+\fontsize{12pt}{14pt}\selectfont
+\begin{table}[htbp]
+\centering
+\caption{REST endpoints exposed by PromptLens}\label{tab:rest}
+{\tablefont
+\begin{tabular}{@{}p{5.2cm}p{8.6cm}@{}}
+\toprule
+\textbf{Method and endpoint} & \textbf{Purpose}\\
+\midrule
+\code{POST /proxy/\{provider\}} and \code{/\{subpath\}} & Reverse proxy to a configured provider, with optional in-flight optimization (header \code{X-PromptLens-Optimize: true} or \code{?optimize=true})\\[3pt]
+\code{GET /api/stats/summary} & Aggregate requests, success and failure counts, tokens, USD cost, average latency\\[3pt]
+\code{GET /api/stats/timeline} & Zero-filled day or hour series of requests, tokens and cost\\[3pt]
+\code{GET /api/requests} & Paginated request log filterable by provider, model, status and date range\\[3pt]
+\code{GET /api/requests/\{id\}} & Full request detail: prompt, reply, tokens, cost and error\\[3pt]
+\code{POST /api/analyze} & Batch analyzer (\code{limit}, \code{reanalyze}) creating flag and analysis rows\\[3pt]
+\code{GET /api/flags} & Paginated waste flags joined with request context\\[3pt]
+\code{GET /api/flags/summary} & Flagged versus analysed counts, breakdown by type and severity, estimated wasted tokens\\[3pt]
+\code{POST /api/suggest/\{flag\_id\}} & Idempotent Tier-1 rule-based or Tier-2 verified rewrite suggestion\\[3pt]
+\code{GET /api/suggestions} & Paginated suggestions filterable by method, status and flag\\[3pt]
+\code{GET /api/suggestions/summary} & Suggestion counts, Tier-1 versus Tier-2 savings, optimizer overhead\\[3pt]
+\code{POST /api/audit-prompt} & Real-time pre-flight optimizer returning the optimized prompt, token savings, efficiency score, flaws and explanations\\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\chapter{DATASET RECORD SCHEMA}
+\fontsize{12pt}{14pt}\selectfont
+\raggedright
+Each line of \code{data/campus\_dataset.jsonl} is a JSON object with the fields \code{id}, \code{category} (one of \code{campus\_maintenance}, \code{safety\_hazard}, \code{admin\_services}, \code{academic\_exam}), \code{bloated\_prompt}, \code{compressed\_prompt}, \code{entities\_preserved} (list of strings that must survive compression) and \code{token\_reduction\_pct}.
+
+\chapter{KEY CONFIGURATION FLAGS}
+\fontsize{12pt}{14pt}\selectfont
+\begin{table}[htbp]
+\centering
+\caption{Feature flags and settings}\label{tab:flags}
+{\tablefont
+\begin{tabular}{@{}p{5.6cm}p{8.2cm}@{}}
+\toprule
+\textbf{Setting} & \textbf{Effect}\\
+\midrule
+\code{ENABLE\_CAMPUS\_COMPRESSOR} & Turns on stage 4 (local FLAN-T5 compression) of the pre-flight optimizer\\[3pt]
+\code{ENABLE\_LLM\_REWRITE} & Turns on Tier-2 LLM rewrites for verbose-for-template flags\\[3pt]
+\code{OPTIMIZER\_PROVIDER}, \code{OPTIMIZER\_MODEL}, \code{OPTIMIZER\_API\_KEY} & Separate provider, model and key used only for Tier-2 internal calls\\[3pt]
+\code{DATABASE\_URL} & Location of the SQLite database\\
+\bottomrule
+\end{tabular}}
+\end{table}

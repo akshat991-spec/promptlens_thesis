@@ -1,0 +1,33 @@
+\chapter{CONCLUSION AND FUTURE SCOPE}\label{chap:conclusion}
+\fontsize{12pt}{14pt}\selectfont
+\section{Conclusion}
+We set out to make prompt waste visible and to remove a good part of it without paying for another cloud call. Measured against the five objectives in Chapter~1, the outcome is as follows.
+\begin{itemize}
+\item \textbf{Proxy and logging:} a FastAPI reverse proxy with YAML adapters for five providers records tokens, cost, latency and status for each call, and keeps logging off the response path.
+\item \textbf{Analyzer and verified suggestions:} an offline analyzer flags redundant sentences, repeated content and template outliers, and a two-tier suggestion engine applies deterministic fixes for free and accepts LLM rewrites only when a reply-similarity check of at least 0.85 passes.
+\item \textbf{On-device compression:} Campus-Compressor, an 80M-parameter FLAN-T5-small fine-tuned on 250 campus pairs, runs on a CPU. On the 38 validation prompts it cut the average token count by 60.75\% (against 3.90\% for rules alone) at about 3.1 seconds per prompt and zero API cost.
+\item \textbf{Dashboard and integration:} a React dashboard with Overview, Prompt Insights and Prompt Studio tabs is in place, and the system runs inside a working complaint portal in both pre-flight and in-flight modes.
+\item \textbf{Evaluation:} 45 of 46 automated tests pass offline, and the results and their caveats are reported in Chapter~\ref{chap:results}.
+\end{itemize}
+The key finding is that a small, domain-tuned model does what generic rules cannot: rules saved a few percent on campus prose, while the fine-tuned model removed more than half of the tokens, keeping about 89\% of the annotated entities verbatim. Equally important, the design keeps humans in control, because every change is shown in a diff and the optimizer never returns a longer prompt.
+
+\section{Limitations}
+\begin{itemize}
+\item The training and validation data are small (250 and 38 samples), synthetic, and from one distribution, so generalisation to other campuses or to open-ended prompts is unproven.
+\item About one in nine annotated entities (21 of 188) was not retained verbatim, and academic prompts fared worst (81.1\%).
+\item The semantic similarity between original and compressed prompts, using the embedding model, has not been measured yet.
+\item CPU latency of about 3.1 seconds on average (up to 7.6 seconds) makes the compressor unsuitable for per-keystroke use, and loading the model takes 15 to 34 seconds at start-up.
+\item Streaming responses are not supported by the proxy, and the system is designed for a single node with SQLite.
+\item No formal user study with outside participants was done; the portal data comes from team testing.
+\end{itemize}
+
+\section{Future Scope}
+\begin{itemize}
+\item Run the missing embedding-based similarity evaluation on all validation pairs and report it next to ROUGE and entity retention.
+\item Collect real, consented complaint text to enlarge the dataset beyond 250 synthetic pairs, and test on prompts from other institutions.
+\item Add entity-aware decoding or a copy mechanism so that roll numbers, amounts and room numbers are kept more reliably, and analyse the individual entity failures.
+\item Reduce latency with quantisation or an optimised runtime, and try the larger \code{flan-t5-base} model to see whether retention improves enough to justify the cost.
+\item Support streaming responses in the proxy, and offer a PostgreSQL option for multi-user deployments.
+\item Extend the compressor to Hindi and mixed Hindi--English complaints, which are common on campus.
+\item Run a formal user study with students and complaint officers to measure how helpful and how trustworthy they find the suggestions.
+\end{itemize}

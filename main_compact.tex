@@ -1,0 +1,271 @@
+%%%%%%%%%%%%%  DO NOT  EDIT  HERE %%%%%%%%%%%%%%%%%%%%%%%%
+\documentclass[12pt]{report}
+\usepackage[utf8]{inputenc}
+\usepackage{fontsize}
+\usepackage{times} % Load the times package to set Times New Roman font
+\usepackage{tabularx}
+\usepackage{ragged2e}
+
+\usepackage{comment}
+\usepackage{graphics}
+\usepackage{amsmath}
+\usepackage{tabularx,booktabs}
+\usepackage{lipsum}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{graphicx}
+\usepackage{tabularx}
+\usepackage{booktabs}
+\usepackage{algorithm}
+\usepackage[noend]{algpseudocode}
+\usepackage[english]{babel}
+\usepackage[utf8]{inputenc}
+\usepackage[noend]{algpseudocode}
+\usepackage{stfloats} 
+\usepackage{float}
+\usepackage{caption}
+\usepackage[T1]{fontenc}
+\DeclareUnicodeCharacter{FB01}{fi}
+
+
+\newcommand\thefont{\expandafter\string\the\font}
+
+
+\usepackage{fancyhdr}
+% \usepackage[figure]{algorithm2e} 
+%\usepackage{subfig}
+\usepackage{tocloft}
+\renewcommand{\cfttoctitlefont}{\Large\bfseries}
+\renewcommand{\cftloftitlefont}{\Large\bfseries}
+\renewcommand{\cftlottitlefont}{\Large\bfseries}
+\setlength{\cftbeforetoctitleskip}{-0.7em}
+\setlength{\cftbeforeloftitleskip}{-1em}
+\setlength{\cftbeforelottitleskip}{-1em}
+\setlength{\cftaftertoctitleskip}{10pt}
+\setlength{\cftafterloftitleskip}{10pt}
+\setlength{\cftafterlottitleskip}{10pt}
+\usepackage[none]{hyphenat}
+\usepackage{enumitem}
+\usepackage[rightcaption]{sidecap}
+\usepackage{wrapfig}
+\usepackage{listings}
+\usepackage{microtype}
+\usepackage[english]{babel}
+\usepackage[a4paper, top=1in, left=1.4in, right=0.9in, bottom=0.8in]{geometry}
+\usepackage{graphicx}
+\usepackage[nottoc]{tocbibind}
+\usepackage{sectsty} 
+\chapterfont{\centering}
+\usepackage{titlesec}
+\usepackage{array}
+\usepackage{etoolbox}
+% ---------------------------------------------------------------------
+
+\renewcommand{\cftloftitlefont}{\hfill\large\bfseries\MakeUppercase}
+\renewcommand{\cftlottitlefont}{\hfill\large\bfseries\MakeUppercase}
+\renewcommand{\cftafterloftitle}{\hfill\null\\[2\baselineskip]\bfseries Fig. No.\hfill\phantom{Hal}Title\phantom{No.}\hfill Page No.}
+\renewcommand{\cftafterlottitle}{\hfill\null\\[2\baselineskip]\bfseries Table No.\hfill\phantom{Hal}Table Title\phantom{No.}\hfill Page No.}
+%\renewcommand\cftafterloftitleskip{1\baselineskip}
+\renewcommand\cftfigindent{0pt}
+\renewcommand\cfttabindent{0pt}
+
+
+
+% ---------------------------------------------------------------------
+
+
+\patchcmd{\chapter}{\thispagestyle{plain}}{\thispagestyle{fancy}}{}{}
+
+\newcolumntype{L}{>{\centering\arraybackslash}m{2.63cm}}
+
+\makeatletter
+\def\@makechapterhead#1{%
+  %%%%\vspace*{50\p@}% %%% removed!
+  {\parindent \z@ \raggedright \normalfont\centering
+    \ifnum \c@secnumdepth >\m@ne
+        \Large\bfseries \@chapapp\space \thechapter
+        \par\nobreak
+        \vskip -5\p@
+    \fi
+    \interlinepenalty\@M
+    \Large \bfseries #1\par\nobreak
+    \vskip 25\p@
+  }}
+\def\@makeschapterhead#1{%
+  %%%%%\vspace*{50\p@}% %%% removed!
+  {\parindent \z@
+    \normalfont
+    \interlinepenalty\@M
+    \Large \bfseries  #1\par\nobreak
+    \vskip 20\p@
+  }}
+\makeatother
+
+\titleformat{\chapter}[display]
+{\filleft \normalfont\huge\bfseries}{\chaptertitlename\ \thechapter}{20pt}{\Huge}[\vspace{2ex}\titlerule]
+\titleformat*{\section}{\large\bfseries}
+\titleformat*{\subsection}{\normalsize\bfseries}
+\usepackage[titletoc]{appendix}
+\linespread{1.5}
+\usepackage{subfig}
+%\graphicspath{ {figures/} }
+%\usepackage{booktabs}
+
+%\title{Dissertation Phase1 Thesis}
+\usepackage{color} %red, green, blue, yellow, cyan, magenta, black, white
+\definecolor{mygreen}{RGB}{28,172,0} % color values Red, Green, Blue
+\definecolor{mylilas}{RGB}{170,55,241}
+
+%\usepackage{nopageno}
+\lstset{language=Matlab,%
+    %basicstyle=\color{red},
+    breaklines=true,%
+    morekeywords={matlab2tikz},
+    keywordstyle=\color{blue},%
+    morekeywords=[2]{1}, keywordstyle=[2]{\color{black}},
+    identifierstyle=\color{black},%
+    stringstyle=\color{mylilas},
+    commentstyle=\color{mygreen},%
+    showstringspaces=false,%without this there will be a symbol in the places where there is a space
+    numbers=left,%
+    numberstyle={\tiny \color{black}},% size of the numbers
+    numbersep=9pt, % this defines how far the numbers are from the text
+    emph=[1]{for,end,break},emphstyle=[1]\color{red}, %some words to emphasise %emph=[2]{word1,word2}, emphstyle=[2]{style},    
+}
+\usepackage{setspace}
+\usepackage{url}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{nomencl}
+\usepackage{scrextend}
+\usepackage{cite}
+%\renewcommand{\nomnamefont}{\hfill\large\bfseries\MakeUppercase}
+
+\makenomenclature
+\usepackage{acronym}   	 	% list of abbreviations / acronyms
+\renewcommand{\nomname}{List of Symbols}
+
+\makeatletter
+\newif\if@chap@enddc
+  \@chap@enddctrue
+\let\ltx@@chapter\@chapter
+\def\@chapter[#1]#2{%
+  \ltx@@chapter[#1]{#2}
+  \expandafter\label{chap:\thechapter}}%
+\let\ltx@toc\tableofcontents
+\renewcommand\tableofcontents{%
+  \ltx@toc
+  \let\ltx@chapter\chapter
+  \renewcommand{\chapter}{%
+    \expandafter\label{prenextchap:\thechapter}
+    \ltx@chapter}}%
+\let\ltx@enddocument\enddocument
+\renewcommand\enddocument{%
+  \if@chap@enddc\expandafter\label{prenextchap:\thechapter}\fi
+  \ltx@enddocument}%
+\newcommand\chaprange{%
+  \expandafter\pageref{chap:\thechapter}--\expandafter\pageref{prenextchap:\thechapter}}%
+\let\ltx@addcontentsline\addcontentsline
+\newcommand{\CR@addcontentsline}[3]{%
+  \edef\@tempa{\detokenize{chapter}}
+  \edef\@tempb{\detokenize{#2}}
+  \ifx\@tempa\@tempb
+    \let\CR@thepage\chaprange
+  \else
+    \let\CR@thepage\thepage
+  \fi
+  \addtocontents{#1}{\protect\contentsline{#2}{#3}{\CR@thepage}}}%
+\newcommand\chaprangeon{\let\addcontentsline\CR@addcontentsline}
+\newcommand\chaprangeoff{\let\addcontentsline\ltx@addcontentsline}
+\newcommand\breakchaprange{%
+  \expandafter\label{prenextchap:\thechapter}
+  \let\addcontentsline\ltx@addcontentsline
+  \@chap@enddcfalse}%
+
+
+%%%%%%%%%%%% ADD PACKAGES HERE ONLY %%%%%%%%%%%%%%%%%%%%%%%%%
+\usepackage{xspace}
+\usepackage{pdfpages}
+\usepackage{longtable}
+\usepackage{textcomp}
+\usepackage{chngcntr}
+
+\makeatother
+
+%%%%%%%%%%%%%  DO NOT  EDIT TILL HERE %%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Project-specific settings (outside the template's protected block)
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\usepackage{placeins}
+\usepackage{pdflscape}
+\usepackage{afterpage}
+\setlength{\headheight}{15pt}
+\sloppy
+\emergencystretch=3em
+\newcolumntype{P}[1]{>{\raggedright\arraybackslash}p{#1}}
+\makeatletter
+\renewcommand{\cftmarktoc}{\markboth{TABLE OF CONTENTS}{TABLE OF CONTENTS}}
+\renewcommand{\cftloftitlefont}{\hfill\large\bfseries}
+\renewcommand{\cftlottitlefont}{\hfill\large\bfseries}
+\renewcommand{\@cftmakeloftitle}{%
+  \addpenalty\@secpenalty\vspace*{\cftbeforeloftitleskip}\@cftpagestyle
+  {\interlinepenalty\@M{\cftloftitlefont LIST OF FIGURES}{\cftafterloftitle}\cftmarklof\par\nobreak\vskip\cftafterloftitleskip\@afterheading}}
+\renewcommand{\@cftmakelottitle}{%
+  \addpenalty\@secpenalty\vspace*{\cftbeforelottitleskip}\@cftpagestyle
+  {\interlinepenalty\@M{\cftlottitlefont LIST OF TABLES}{\cftafterlottitle}\cftmarklot\par\nobreak\vskip\cftafterlottitleskip\@afterheading}}
+\makeatother
+\newcommand{\code}[1]{\texttt{#1}}           % identifiers, paths, file names
+\newcommand{\tablefont}{\linespread{1}\small} % compact text inside tables
+\lstset{language=Python,
+  basicstyle=\linespread{1}\ttfamily\fontsize{9}{11}\selectfont,
+  keywordstyle=\color{blue}, emph={}, emph={[1]}, numbers=none,
+  commentstyle=\color{mygreen}, stringstyle=\color{mylilas},
+  frame=single, captionpos=b, xleftmargin=0pt, columns=fullflexible,
+  keepspaces=true, showstringspaces=false, breaklines=true, float=tbp}
+\makeatletter\@addtoreset{lstlisting}{chapter}\makeatother
+\def\thelstlisting{\thechapter.\arabic{lstlisting}}
+\captionsetup[table]{position=top,skip=6pt}
+\captionsetup[figure]{position=bottom,skip=6pt}
+\captionsetup[lstlisting]{skip=4pt}
+
+\begin{document}
+\input{myData}
+% Fix the order of the reference list so numbering stays [1]-[18]
+\nocite{brown2020,wei2022,liu2023,vaswani2017,raffel2020,chung2024,jiang2023,li2023,pan2024,chen2023,reimers2019,wang2020,lin2004,wolf2020,litellm,helicone,sqlite,fastapi}
+
+%%%%%%%%%%%%%%%%%%%%%%%% Header and footer %%%%%%%%%%%%%%%%%%%%%%%%
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[RE,RO]{\leftmark $\big|$ \textbf{\myyear}}
+\def\Vhrulefill{\leavevmode\leaders\hrule height 0.9ex depth \dimexpr0.4pt-0.7ex\hfill\kern0pt}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0.4pt}
+\fancyfoot{\footnotesize\bfseries B.TECH. (Information Technology) \Vhrulefill~Page \thepage~\Vhrulefill\ S.G.S.I.T.S., INDORE}
+
+%%%%%%%%%%%%%%%%%%%%%%%% Front matter %%%%%%%%%%%%%%%%%%%%%%%%
+\input{sumain-multiguide.tex}
+
+\clearpage
+\pagenumbering{arabic}
+
+%%%%%%%%%%%%%%%%%%%%%%%% Chapters (compact copy) %%%%%%%%%%%%%%%%%%%%%%%%
+\include{chapters_compact/chapter1}
+\include{chapters_compact/chapter2}
+\include{chapters_compact/chapter3}
+\include{chapters_compact/chapter4}
+\include{chapters_compact/chapter5}
+\include{chapters_compact/chapter6}
+\include{chapters_compact/chapter7}
+\include{chapters_compact/chapter8}
+
+%%%%%%%%%%%%%%%%%%%%%%%% Back matter %%%%%%%%%%%%%%%%%%%%%%%%
+\clearpage
+\appendix
+\include{chapters/appendix}
+
+\clearpage
+\renewcommand\bibname{REFERENCES}
+\bibliographystyle{others/abs}
+\bibliography{others/citations}
+
+\end{document}
