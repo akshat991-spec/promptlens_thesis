@@ -3,7 +3,7 @@
 \section{System Architecture}
 PromptLens uses three layers (Figure~\ref{fig:arch}). The \textbf{client layer} holds the PromptLens React dashboard (port 5173) and the complaint portal (React port 5174, Node.js port 8080). The \textbf{engine layer} is a FastAPI service (port 8000) containing the proxy, REST API, four-stage optimizer, pre-loaded Campus-Compressor model, offline analyzer, and SQLite database. The \textbf{provider layer} defines upstream LLM services via YAML files.
 
-Requests follow two paths: the \emph{pre-flight path} cleans text via \code{/api/audit-prompt} on CPU as the user types, while the \emph{in-flight path} routes triage calls through \code{/proxy/groq}, saving tokens before forwarding and logging asynchronously.
+Requests follow two paths: the \emph{pre-flight path} cleans text via /api/audit-prompt on CPU as the user types, while the \emph{in-flight path} routes triage calls through /proxy/groq, saving tokens before forwarding and logging asynchronously.
 
 \begin{figure}[htbp]
 \centering
@@ -13,19 +13,19 @@ Requests follow two paths: the \emph{pre-flight path} cleans text via \code{/api
 
 \section{Modules}
 \subsection{Module 1: Reverse Proxy and Adapter Layer}
-Exposes \code{POST /proxy/\{provider\}}. Each provider is configured in a YAML file (base URL, auth style, message paths, and free-tier flag), so adding providers requires no Python edits. When optimization is requested, the payload is shortened before forwarding, token savings are returned in response headers, and logging runs in the background.
+Exposes POST /proxy/\{provider\}. Each provider is configured in a YAML file (base URL, auth style, message paths, and free-tier flag), so adding providers requires no Python edits. When optimization is requested, the payload is shortened before forwarding, token savings are returned in response headers, and logging runs in the background.
 
 \subsection{Module 2: Offline Prompt-Waste Analyzer}
-Inspects logged prompts for three waste types: (1) \code{redundant\_sentences} (exact duplicates or cosine similarity $\geq 0.90$ via \code{all-MiniLM-L6-v2}), (2) \code{repeated\_content} (5+ blank lines, 20+ spaces, or 4+ repeated words), and (3) \code{verbose\_for\_template} (prompts at least $3\times$ or $5\times$ longer than the shortest prompt sharing the same 5-word prefix).
+Inspects logged prompts for three waste types: (1) redundant\_sentences (exact duplicates or cosine similarity $\geq 0.90$ via all-MiniLM-L6-v2), (2) repeated\_content (5+ blank lines, 20+ spaces, or 4+ repeated words), and (3) verbose\_for\_template (prompts at least $3\times$ or $5\times$ longer than the shortest prompt sharing the same 5-word prefix).
 
 \subsection{Module 3: Two-Tier Suggestion and Verification Engine}
-Tier~1 fixes duplicate sentences and repeated whitespace deterministically at zero API cost while leaving code blocks untouched. Tier~2 handles overly long template prompts (behind \code{ENABLE\_LLM\_REWRITE}) by generating a rewrite, re-running it, and marking it safe only if the new reply stays at cosine similarity $\geq 0.85$ to the original reply.
+Tier~1 fixes duplicate sentences and repeated whitespace deterministically at zero API cost while leaving code blocks untouched. Tier~2 handles overly long template prompts (behind ENABLE\_LLM\_REWRITE) by generating a rewrite, re-running it, and marking it safe only if the new reply stays at cosine similarity $\geq 0.85$ to the original reply.
 
 \subsection{Module 4: Real-Time Pre-Flight Optimizer}
-Powers \code{/api/audit-prompt} and in-flight cleaning in four ordered steps: (1) polite filler removal, (2) duplicate sentence removal, (3) repetition collapse, and (4) local Campus-Compressor rewriting (for prompts $\geq 60$ characters). A safety guard returns the original prompt if token count does not shrink.
+Powers /api/audit-prompt and in-flight cleaning in four ordered steps: (1) polite filler removal, (2) duplicate sentence removal, (3) repetition collapse, and (4) local Campus-Compressor rewriting (for prompts $\geq 60$ characters). A safety guard returns the original prompt if token count does not shrink.
 
 \subsection{Module 5: Campus-Compressor Model}
-A \code{google/flan-t5-small} (80M) model fine-tuned on 250 campus complaint pairs and loaded once into RAM at startup so requests avoid cold-start delays.
+A google/flan-t5-small (80M) model fine-tuned on 250 campus complaint pairs and loaded once into RAM at startup so requests avoid cold-start delays.
 
 \subsection{Module 6: Dashboard}
 A three-tab React interface: \textbf{Overview} (filters, KPI cards, timeline chart, request log), \textbf{Prompt Insights} (waste summary, batch analysis, flag details, visual diff), and \textbf{Prompt Studio} (live sandbox showing efficiency badge, detected flaws, and word-level red/green diff).
@@ -33,12 +33,12 @@ A three-tab React interface: \textbf{Overview} (filters, KPI cards, timeline cha
 \section{Algorithms and Techniques Used}\label{sec:algos}
 \begin{itemize}
 \item \textbf{Rule-based cleaning:} Strips greetings and pleasantries outside code blocks and collapses duplicate lines/spaces cleanly.
-\item \textbf{Semantic near-duplicate detection:} Embeds sentences with \code{all-MiniLM-L6-v2} and flags pairs with cosine similarity $\geq 0.90$:
+\item \textbf{Semantic near-duplicate detection:} Embeds sentences with all-MiniLM-L6-v2 and flags pairs with cosine similarity $\geq 0.90$:
 \begin{equation}
 \mathrm{sim}(\mathbf{u},\mathbf{v}) = \frac{\mathbf{u}\cdot\mathbf{v}}{\lVert\mathbf{u}\rVert\,\lVert\mathbf{v}\rVert}
 \end{equation}
-\item \textbf{SQL template grouping:} Uses a custom SQLite \code{template\_key()} function (first five words) to spot $3\times$/$5\times$ outliers without an ML model.
-\item \textbf{FLAN-T5 compression and verification:} Prefixes text with \code{compress campus query:} and decodes with 4 beams and trigram repetition blocking (max 128 tokens). Tier-2 LLM rewrites require reply similarity $\geq 0.85$, and the final safety guard (Listing~\ref{lst:opt}) ensures output is always shorter.
+\item \textbf{SQL template grouping:} Uses a custom SQLite template\_key() function (first five words) to spot $3\times$/$5\times$ outliers without an ML model.
+\item \textbf{FLAN-T5 compression and verification:} Prefixes text with ``compress campus query:'' and decodes with 4 beams and trigram repetition blocking (max 128 tokens). Tier-2 LLM rewrites require reply similarity $\geq 0.85$, and the final safety guard (Listing~\ref{lst:opt}) ensures output is always shorter.
 \end{itemize}
 
 \begin{lstlisting}[caption={Pseudocode of the four-stage pre-flight optimizer},label={lst:opt}]

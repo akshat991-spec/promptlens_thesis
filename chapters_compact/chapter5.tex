@@ -13,16 +13,16 @@ PromptLens runs locally on one machine at zero cost and supports offline testing
 \midrule
 Frontend & React 19.2, Vite 8.3, Recharts 3.10 & Overview, Prompt Insights, and Prompt Studio tabs\\[3pt]
 Backend & Python, FastAPI, Uvicorn, HTTPX, PyYAML & Async reverse proxy and REST/audit APIs\\[3pt]
-Models / APIs & PyTorch (CPU), \code{flan-t5-small}, \code{all-MiniLM-L6-v2} & Local compression, embeddings, and provider routing\\[3pt]
+Models / APIs & PyTorch (CPU), flan-t5-small, all-MiniLM-L6-v2 & Local compression, embeddings, and provider routing\\[3pt]
 Storage & SQLite (WAL) with SQLAlchemy & Logs, flags, suggestions, and optimizer usage\\[3pt]
-Training & Google Colab (T4), \code{datasets}, \code{evaluate}, \code{rouge\_score} & One-time fine-tuning and evaluation\\[3pt]
-Testing & Pytest, \code{FakeEmbedder}, \code{FakeOptimizerClient} & Offline unit and integration tests\\
+Training & Google Colab (T4), datasets, evaluate, rouge\_score & One-time fine-tuning and evaluation\\[3pt]
+Testing & Pytest, FakeEmbedder, FakeOptimizerClient & Offline unit and integration tests\\
 \bottomrule
 \end{tabular}}
 \end{table}
 
 \section{Development Environment}
-Built and tested on a Windows 11 laptop (Intel Core i5-1235U, 8 GB RAM, Python 3.11.9, Node.js). Campus-Compressor was fine-tuned once on Google Colab (Tesla T4 GPU) and exported (~308 MB \code{model.safetensors}) for CPU inference.
+Built and tested on a Windows 11 laptop (Intel Core i5-1235U, 8 GB RAM, Python 3.11.9, Node.js). Campus-Compressor was fine-tuned once on Google Colab (Tesla T4 GPU) and exported (~308 MB model.safetensors) for CPU inference.
 
 \section{Module-wise Implementation}
 \subsection{Proxy and adapters}
@@ -93,7 +93,7 @@ trainer = Seq2SeqTrainer(model=model, args=args, processing_class=tokenizer,
 \end{lstlisting}
 
 \subsection{Dashboard and integration}
-The React dashboard uses \code{AbortController} so rapid filter changes cancel stale API requests. In the complaint portal, typing pauses of 700 ms (with $\geq 25$ characters) call \code{/api/audit-prompt} and display a ``Clean Bloat'' alert; the portal's Node backend routes AI auto-triage calls through \code{/proxy/groq} with \code{X-PromptLens-Optimize: true}, falling back locally if PromptLens is offline.
+The React dashboard uses AbortController so rapid filter changes cancel stale API requests. In the complaint portal, typing pauses of 700 ms (with $\geq 25$ characters) call /api/audit-prompt and display a ``Clean Bloat'' alert; the portal's Node backend routes AI auto-triage calls through /proxy/groq with X-PromptLens-Optimize: true, falling back locally if PromptLens is offline.
 
 \section{User Interface}
 Figures~\ref{fig:ui1}--\ref{fig:ui3} show the Prompt Insights tab: a flagged duplicate request (40 wasted tokens, 7.8\%), a red/green word-level diff (42 tokens saved), and a one-click clean rewrite that keeps JSON instructions intact. Figure~\ref{fig:ui4} shows the integrated complaint portal's AI Triage Advisory card powered through the PromptLens gateway.

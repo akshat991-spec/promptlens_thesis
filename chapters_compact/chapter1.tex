@@ -1,7 +1,7 @@
 \chapter{INTRODUCTION}
 \fontsize{12pt}{14pt}\selectfont
 \section{Overview}
-Large language models (LLMs) are widely used in software for sorting, summarising, and answering questions \cite{brown2020,wei2022,liu2023}. Providers meter requests in tokens and charge or rate-limit by input length. Yet user messages often include greetings, apologies, and repeated points alongside long system instructions, leaving teams unaware of wasted tokens and costs.
+Large language models (LLMs) are widely used in software for sorting, summarising, and answering questions \cite{wei2022}. Providers meter requests in tokens and charge or rate-limit by input length. Yet user messages often include greetings, apologies, and repeated points alongside long system instructions, leaving teams unaware of wasted tokens and costs.
 
 PromptLens sits locally between an application and its LLM provider, logs every request, detects wasted text, and trims bloat before sending. It combines a multi-provider proxy, a waste analyzer, a small on-device compressor, and a web dashboard.
 

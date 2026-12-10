@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.28 (MiKTeX 25.12) (preloaded format=pdflatex 2026.12.7)  7 DEC 2026 22:26
+This is pdfTeX, Version 3.141592653-2.6-1.40.28 (MiKTeX 25.12) (preloaded format=pdflatex 2026.12.7)  10 DEC 2026 09:04
 entering extended mode
  restricted \write18 enabled.
  %&-line parsing enabled.
@@ -770,20 +770,20 @@ File: lstlang1.sty 2025/11/14 1.11b listings language file
 (chapters/appendix.aux))
 \openout1 = `main.aux'.
 
-LaTeX Font Info:    Checking defaults for OML/cmm/m/it on input line 231.
-LaTeX Font Info:    ... okay on input line 231.
-LaTeX Font Info:    Checking defaults for OMS/cmsy/m/n on input line 231.
-LaTeX Font Info:    ... okay on input line 231.
-LaTeX Font Info:    Checking defaults for OT1/cmr/m/n on input line 231.
-LaTeX Font Info:    ... okay on input line 231.
-LaTeX Font Info:    Checking defaults for T1/cmr/m/n on input line 231.
-LaTeX Font Info:    ... okay on input line 231.
-LaTeX Font Info:    Checking defaults for TS1/cmr/m/n on input line 231.
-LaTeX Font Info:    ... okay on input line 231.
-LaTeX Font Info:    Checking defaults for OMX/cmex/m/n on input line 231.
-LaTeX Font Info:    ... okay on input line 231.
-LaTeX Font Info:    Checking defaults for U/cmr/m/n on input line 231.
-LaTeX Font Info:    ... okay on input line 231.
+LaTeX Font Info:    Checking defaults for OML/cmm/m/it on input line 234.
+LaTeX Font Info:    ... okay on input line 234.
+LaTeX Font Info:    Checking defaults for OMS/cmsy/m/n on input line 234.
+LaTeX Font Info:    ... okay on input line 234.
+LaTeX Font Info:    Checking defaults for OT1/cmr/m/n on input line 234.
+LaTeX Font Info:    ... okay on input line 234.
+LaTeX Font Info:    Checking defaults for T1/cmr/m/n on input line 234.
+LaTeX Font Info:    ... okay on input line 234.
+LaTeX Font Info:    Checking defaults for TS1/cmr/m/n on input line 234.
+LaTeX Font Info:    ... okay on input line 234.
+LaTeX Font Info:    Checking defaults for OMX/cmex/m/n on input line 234.
+LaTeX Font Info:    ... okay on input line 234.
+LaTeX Font Info:    Checking defaults for U/cmr/m/n on input line 234.
+LaTeX Font Info:    ... okay on input line 234.
 
 (C:\Users\aksha\AppData\Local\Programs\MiKTeX\tex/context/base/mkii\supp-pdf.mk
 ii
@@ -828,18 +828,18 @@ Package caption Info: End \AtBeginDocument code.
 
 
 LaTeX Warning: Command `\thelstlisting' already defined -- not changed on input
- line 231.
+ line 234.
 
-Package tocbasic Info: setting babel extension for `lol' on input line 231.
-LaTeX Info: Redefining \microtypecontext on input line 231.
-Package microtype Info: Applying patch `item' on input line 231.
-Package microtype Info: Applying patch `toc' on input line 231.
-Package microtype Info: Applying patch `eqnum' on input line 231.
+Package tocbasic Info: setting babel extension for `lol' on input line 234.
+LaTeX Info: Redefining \microtypecontext on input line 234.
+Package microtype Info: Applying patch `item' on input line 234.
+Package microtype Info: Applying patch `toc' on input line 234.
+Package microtype Info: Applying patch `eqnum' on input line 234.
 
-Package microtype Warning: Unable to apply patch `footnote' on input line 231.
+Package microtype Warning: Unable to apply patch `footnote' on input line 234.
 
-Package microtype Info: Applying patch `verbatim' on input line 231.
-LaTeX Info: Redefining \microtypesetup on input line 231.
+Package microtype Info: Applying patch `verbatim' on input line 234.
+LaTeX Info: Redefining \microtypesetup on input line 234.
 Package microtype Info: Generating PDF output.
 Package microtype Info: Character protrusion enabled (level 2).
 Package microtype Info: Using default protrusion set `alltext'.
@@ -892,13 +892,13 @@ File: mt-ptm.cfg 2006/04/20 v1.7 microtype config. file: Times (RS)
 Package fancyhdr Warning: \fancyhead's `E' option without twoside option is use
 less.
 (fancyhdr)                Please consider using the `twoside' option on input l
-ine 239.
+ine 242.
 
 (sumain-multiguide.tex
 <images/sgsits.png, id=1, 803.0pt x 809.0225pt>
 File: images/sgsits.png Graphic file (type png)
 <use images/sgsits.png>
-Package pdftex.def Info: images/sgsits.png  used on input line 35.
+Package pdftex.def Info: images/sgsits.png  used on input line 45.
 (pdftex.def)             Requested size: 103.51143pt x 104.2878pt.
 
 (C:\Users\aksha\AppData\Local\Programs\MiKTeX\tex/latex/microtype\mt-cmr.cfg
@@ -912,67 +912,67 @@ a/AppData/Local/Programs/MiKTeX/fonts/enc/dvips/base/8r.enc} <./images/sgsits.p
 ng (PNG copy)>]
 File: images/sgsits.png Graphic file (type png)
 <use images/sgsits.png>
-Package pdftex.def Info: images/sgsits.png  used on input line 47.
+Package pdftex.def Info: images/sgsits.png  used on input line 57.
 (pdftex.def)             Requested size: 129.38763pt x 130.35974pt.
-LaTeX Font Info:    Calculating math sizes for size <20> on input line 49.
+LaTeX Font Info:    Calculating math sizes for size <20> on input line 59.
 
 
 LaTeX Font Warning: Font shape `OT1/cmr/m/n' in size <20> not available
-(Font)              size <20.74> substituted on input line 49.
+(Font)              size <20.74> substituted on input line 59.
 
 
 LaTeX Font Warning: Font shape `OT1/cmr/m/n' in size <13.99994> not available
-(Font)              size <14.4> substituted on input line 49.
+(Font)              size <14.4> substituted on input line 59.
 
 
 LaTeX Font Warning: Font shape `OML/cmm/m/it' in size <20> not available
-(Font)              size <20.74> substituted on input line 49.
+(Font)              size <20.74> substituted on input line 59.
 
 
 LaTeX Font Warning: Font shape `OML/cmm/m/it' in size <13.99994> not available
-(Font)              size <14.4> substituted on input line 49.
+(Font)              size <14.4> substituted on input line 59.
 
 
 LaTeX Font Warning: Font shape `OMS/cmsy/m/n' in size <20> not available
-(Font)              size <20.74> substituted on input line 49.
+(Font)              size <20.74> substituted on input line 59.
 
 
 LaTeX Font Warning: Font shape `OMS/cmsy/m/n' in size <13.99994> not available
-(Font)              size <14.4> substituted on input line 49.
+(Font)              size <14.4> substituted on input line 59.
 
 
 LaTeX Font Warning: Font shape `OMX/cmex/m/n' in size <20> not available
-(Font)              size <20.74> substituted on input line 49.
+(Font)              size <20.74> substituted on input line 59.
 
 
 LaTeX Font Warning: Font shape `OMX/cmex/m/n' in size <13.99994> not available
-(Font)              size <14.4> substituted on input line 49.
+(Font)              size <14.4> substituted on input line 59.
 
 [2]
 File: images/sgsits.png Graphic file (type png)
 <use images/sgsits.png>
-Package pdftex.def Info: images/sgsits.png  used on input line 74.
+Package pdftex.def Info: images/sgsits.png  used on input line 87.
 (pdftex.def)             Requested size: 129.38763pt x 130.35974pt.
 
-Underfull \hbox (badness 2359) in paragraph at lines 81--82
+Underfull \hbox (badness 2359) in paragraph at lines 94--95
 \T1/ptm/m/n/14 (+20) ac-cepted in par-tial ful-fill-ment of the de-gree of \T1/
 ptm/b/n/14 (+20) Bach-e-lor of
  []
 
 [3] [4]
-LaTeX Font Info:    Calculating math sizes for size <11> on input line 140.
+LaTeX Font Info:    Calculating math sizes for size <11> on input line 153.
 
 
 LaTeX Font Warning: Font shape `OT1/cmr/m/n' in size <5.5> not available
-(Font)              size <5> substituted on input line 140.
+(Font)              size <5> substituted on input line 153.
 
 
 LaTeX Font Warning: Font shape `OML/cmm/m/it' in size <5.5> not available
-(Font)              size <5> substituted on input line 140.
+(Font)              size <5> substituted on input line 153.
 
 
 LaTeX Font Warning: Font shape `OMS/cmsy/m/n' in size <5.5> not available
-(Font)              size <5> substituted on input line 140.
+(Font)              size <5> substituted on input line 153.
 
 [5] (abstract.tex) [6] (main.toc [7] [8])
 \tf@toc=\write5
@@ -1088,15 +1088,21 @@ Package microtype Info: Loading generic protrusion settings for font family
 
  (chapters/chapter4.tex
 Chapter 4.
+<images/fig4_1_architecture.png, id=91, 2360.82pt x 1252.68pt>
+File: images/fig4_1_architecture.png Graphic file (type png)
+<use images/fig4_1_architecture.png>
+Package pdftex.def Info: images/fig4_1_architecture.png  used on input line 10.
 
-Underfull \hbox (badness 10000) in paragraph at lines 19--20
+(pdftex.def)             Requested size: 431.28777pt x 228.83679pt.
+
+Underfull \hbox (badness 10000) in paragraph at lines 16--17
 \T1/ptm/m/n/12 (+20) Files: \T1/pcr/m/n/12 proxy.py\T1/ptm/m/n/12 (+20) , \T1/p
 cr/m/n/12 provider_-config.py\T1/ptm/m/n/12 (+20) , \T1/pcr/m/n/12 adapter.py\T
 1/ptm/m/n/12 (+20) , \T1/pcr/m/n/12 cost.py\T1/ptm/m/n/12 (+20) .
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 19--20
+Underfull \hbox (badness 10000) in paragraph at lines 16--17
 \T1/ptm/m/n/12 (+20) This mod-ule ex-poses \T1/pcr/m/n/12 POST /proxy/{provider
 } \T1/ptm/m/n/12 (+20) and \T1/pcr/m/n/12 POST
  []
@@ -1107,120 +1113,104 @@ Underfull \hbox (badness 10000) in paragraph at lines 19--20
 
 
 ]
-<images/fig4_1_architecture.png, id=95, 2360.82pt x 1252.68pt>
-File: images/fig4_1_architecture.png Graphic file (type png)
-<use images/fig4_1_architecture.png>
-Package pdftex.def Info: images/fig4_1_architecture.png  used on input line 20.
-
-(pdftex.def)             Requested size: 666.50063pt x 353.65338pt.
- [14 <./images/fig4_1_architecture.png (PNG copy)>]
-Underfull \hbox (badness 10000) in paragraph at lines 22--23
+Underfull \hbox (badness 10000) in paragraph at lines 19--20
 \T1/ptm/m/n/12 (+20) Files: \T1/pcr/m/n/12 analyzer.py\T1/ptm/m/n/12 (+20) , \T
 1/pcr/m/n/12 analysis_-service.py\T1/ptm/m/n/12 (+20) , \T1/pcr/m/n/12 analyzer
 _-config.py\T1/ptm/m/n/12 (+20) ,
  []
 
 
-Underfull \hbox (badness 1521) in paragraph at lines 25--26
+Underfull \hbox (badness 1521) in paragraph at lines 22--23
 \T1/ptm/m/n/12 (+20) Files: \T1/pcr/m/n/12 rewriter.py\T1/ptm/m/n/12 (+20) , \T
 1/pcr/m/n/12 suggestion_-service.py\T1/ptm/m/n/12 (+20) , \T1/pcr/m/n/12 optimi
 zer_-client.py\T1/ptm/m/n/12 (+20) .
  []
 
-[15
-
-
-
-]
-Underfull \hbox (badness 10000) in paragraph at lines 28--29
+[14 <./images/fig4_1_architecture.png (PNG copy)>]
+Underfull \hbox (badness 10000) in paragraph at lines 25--26
 \T1/ptm/m/n/12 (+20) Files: \T1/pcr/m/n/12 prompt_-optimizer.py\T1/ptm/m/n/12 (
 +20) , \T1/pcr/m/n/12 fluff_-cleaner.py\T1/ptm/m/n/12 (+20) ,
  []
 
 
-Underfull \hbox (badness 1127) in paragraph at lines 28--29
+Underfull \hbox (badness 1127) in paragraph at lines 25--26
 \T1/pcr/m/n/12 campus_-compressor.py\T1/ptm/m/n/12 (+20) . This mod-ule serves 
 \T1/pcr/m/n/12 POST /api/audit-prompt
  []
 
 
-Overfull \hbox (29.21794pt too wide) in paragraph at lines 31--32
+Overfull \hbox (29.21794pt too wide) in paragraph at lines 28--29
 \T1/ptm/m/n/12 (-20) Files: \T1/pcr/m/n/12 campus_-compressor.py\T1/ptm/m/n/12 
 (-20) , \T1/pcr/m/n/12 notebooks/campus_-compressor_-colab.ipynb\T1/ptm/m/n/12 
 (-20) .
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 31--32
+Underfull \hbox (badness 10000) in paragraph at lines 28--29
 \T1/ptm/m/n/12 (+20) Campus-Compressor is \T1/pcr/m/n/12 google/flan-t5-small \
 T1/ptm/m/n/12 (+20) fine-tuned on the
  []
 
-[16] [17]
-<images/fig4_2_usecase.png, id=108, 2040.62375pt x 1870.99pt>
+[15] [16]
+<images/fig4_2_usecase.png, id=104, 2040.62375pt x 1870.99pt>
 File: images/fig4_2_usecase.png Graphic file (type png)
 <use images/fig4_2_usecase.png>
-Package pdftex.def Info: images/fig4_2_usecase.png  used on input line 78.
-(pdftex.def)             Requested size: 379.53534pt x 347.98341pt.
- [18] [19 <./images/fig4_2_usecase.png (PNG copy)>]
-<images/fig4_3_class.png, id=116, 2360.82pt x 1565.85pt>
+Package pdftex.def Info: images/fig4_2_usecase.png  used on input line 75.
+(pdftex.def)             Requested size: 336.40392pt x 308.41454pt.
+<images/fig4_3_class.png, id=105, 2360.82pt x 1565.85pt>
 File: images/fig4_3_class.png Graphic file (type png)
 <use images/fig4_3_class.png>
-Package pdftex.def Info: images/fig4_3_class.png  used on input line 86.
-(pdftex.def)             Requested size: 533.1789pt x 353.63905pt.
- [20 <./images/fig4_3_class.png (PNG copy)>]
-<images/fig4_4_sequence.png, id=120, 2360.82pt x 1011.78pt>
+Package pdftex.def Info: images/fig4_3_class.png  used on input line 81.
+(pdftex.def)             Requested size: 431.28777pt x 286.04599pt.
+<images/fig4_4_sequence.png, id=106, 2360.82pt x 1011.78pt>
 File: images/fig4_4_sequence.png Graphic file (type png)
 <use images/fig4_4_sequence.png>
-Package pdftex.def Info: images/fig4_4_sequence.png  used on input line 94.
-(pdftex.def)             Requested size: 700.65059pt x 300.27881pt.
- [21 <./images/fig4_4_sequence.png (PNG copy)>]
-<images/fig4_5_activity1.png, id=124, 2360.82pt x 4640.33624pt>
+Package pdftex.def Info: images/fig4_4_sequence.png  used on input line 87.
+(pdftex.def)             Requested size: 431.28777pt x 184.82971pt.
+<images/fig4_5_activity1.png, id=107, 2360.82pt x 4640.33624pt>
 File: images/fig4_5_activity1.png Graphic file (type png)
 <use images/fig4_5_activity1.png>
-Package pdftex.def Info: images/fig4_5_activity1.png  used on input line 101.
+Package pdftex.def Info: images/fig4_5_activity1.png  used on input line 93.
 (pdftex.def)             Requested size: 283.71846pt x 557.66843pt.
-<images/fig4_6a_training.png, id=125, 831.105pt x 3390.6675pt>
+<images/fig4_6a_training.png, id=108, 831.105pt x 3390.6675pt>
 File: images/fig4_6a_training.png Graphic file (type png)
 <use images/fig4_6a_training.png>
-Package pdftex.def Info: images/fig4_6a_training.png  used on input line 107.
+Package pdftex.def Info: images/fig4_6a_training.png  used on input line 99.
 (pdftex.def)             Requested size: 116.44954pt x 475.05238pt.
-<images/fig4_6b_audit.png, id=126, 2360.82pt x 5070.945pt>
+<images/fig4_6b_audit.png, id=109, 2360.82pt x 5070.945pt>
 File: images/fig4_6b_audit.png Graphic file (type png)
 <use images/fig4_6b_audit.png>
-Package pdftex.def Info: images/fig4_6b_audit.png  used on input line 108.
+Package pdftex.def Info: images/fig4_6b_audit.png  used on input line 100.
 (pdftex.def)             Requested size: 224.27147pt x 481.66742pt.
-
-Underfull \hbox (badness 5133) in paragraph at lines 113--114
+ [17] [18 <./images/fig4_2_usecase.png (PNG copy)> <./images/fig4_3_class.png (
+PNG copy)>] [19 <./images/fig4_4_sequence.png (PNG copy)>] [20 <./images/fig4_5
+_activity1.png (PNG copy)>] [21 <./images/fig4_6a_training.png (PNG copy)> <./i
+mages/fig4_6b_audit.png (PNG copy)>]
+Underfull \hbox (badness 5133) in paragraph at lines 106--107
 \T1/ptm/m/n/12 (+20) and shown in Fig-ure 4.7[]. The database runs with \T1/pcr
 /m/n/12 journal_-mode=WAL\T1/ptm/m/n/12 (+20) ,
  []
 
 
-Underfull \hbox (badness 2726) in paragraph at lines 113--114
+Underfull \hbox (badness 2726) in paragraph at lines 106--107
 \T1/ptm/m/n/12 (+20) and the sin-gle writer pro-ceed con-cur-rently [17]. A cus
 -tom SQLite func-tion
  []
 
 
-Underfull \hbox (badness 2343) in paragraph at lines 113--114
+Underfull \hbox (badness 2343) in paragraph at lines 106--107
 \T1/pcr/m/n/12 template_-key() \T1/ptm/m/n/12 (+20) re-turns the first five wor
 ds of a prompt and sup-ports the
  []
 
-<images/fig4_7_er.png, id=127, 3852.3925pt x 1309.89375pt>
+<images/fig4_7_er.png, id=126, 3852.3925pt x 1309.89375pt>
 File: images/fig4_7_er.png Graphic file (type png)
 <use images/fig4_7_er.png>
-Package pdftex.def Info: images/fig4_7_er.png  used on input line 117.
+Package pdftex.def Info: images/fig4_7_er.png  used on input line 110.
 (pdftex.def)             Requested size: 431.28777pt x 146.62715pt.
 ) [22
 
-
-
-
-] [23 <./images/fig4_5_activity1.png (PNG copy)>] [24 <./images/fig4_6a_trainin
-g.png (PNG copy)> <./images/fig4_6b_audit.png (PNG copy)> <./images/fig4_7_er.p
-ng (PNG copy)>]
+ <./images/fig4_7_er.png (PNG copy)>]
 \openout2 = `chapters/chapter5.aux'.
 
  (chapters/chapter5.tex
@@ -1269,12 +1259,12 @@ Underfull \hbox (badness 10000) in paragraph at lines 19--19
 +20) 7.4), \T1/pcr/m/n/9.12506 pytest-asyncio\T1/ptm/m/n/9.12506 (+20) ,
  []
 
-[25
+[23
 
 
 
 
-] [26]
+] [24]
 Underfull \hbox (badness 2486) in paragraph at lines 94--95
 \T1/ptm/m/n/12 (+20) The dataset has 250 bloated-to-compressed pairs. Each reco
 rd stores an \T1/pcr/m/n/12 id\T1/ptm/m/n/12 (+20) ,
@@ -1287,7 +1277,7 @@ r/m/n/12 bloated_-prompt\T1/ptm/m/n/12 (+20) , the \T1/pcr/m/n/12 compressed_-p
 rompt\T1/ptm/m/n/12 (+20) , the list of
  []
 
-[27]
+
 Underfull \hbox (badness 3291) in paragraph at lines 114--115
 \T1/ptm/m/n/12 (+20) so switch-ing a fil-ter can-cels the pre-vi-ous re-quest. 
 In the com-plaint por-tal,
@@ -1317,29 +1307,30 @@ Underfull \hbox (badness 5231) in paragraph at lines 114--115
 m/n/12 x-promptlens-tokens-saved
  []
 
-<images/fig5_1_insights.png, id=148, 938.50626pt x 940.51375pt>
+[25]
+<images/fig5_1_insights.png, id=141, 938.50626pt x 940.51375pt>
 File: images/fig5_1_insights.png Graphic file (type png)
 <use images/fig5_1_insights.png>
 Package pdftex.def Info: images/fig5_1_insights.png  used on input line 121.
 (pdftex.def)             Requested size: 336.40392pt x 337.12088pt.
-<images/fig5_2_diff.png, id=149, 1027.84pt x 519.9425pt>
+<images/fig5_2_diff.png, id=142, 1027.84pt x 519.9425pt>
 File: images/fig5_2_diff.png Graphic file (type png)
 <use images/fig5_2_diff.png>
 Package pdftex.def Info: images/fig5_2_diff.png  used on input line 129.
 (pdftex.def)             Requested size: 396.78395pt x 200.714pt.
-<images/fig5_3_rewrite.png, id=150, 980.66376pt x 312.16624pt>
+<images/fig5_3_rewrite.png, id=143, 980.66376pt x 312.16624pt>
 File: images/fig5_3_rewrite.png Graphic file (type png)
 <use images/fig5_3_rewrite.png>
 Package pdftex.def Info: images/fig5_3_rewrite.png  used on input line 135.
 (pdftex.def)             Requested size: 396.78395pt x 126.30278pt.
-<images/fig5_4_portal.png, id=151, 1027.84pt x 524.96124pt>
+<images/fig5_4_portal.png, id=144, 1027.84pt x 524.96124pt>
 File: images/fig5_4_portal.png Graphic file (type png)
 <use images/fig5_4_portal.png>
 Package pdftex.def Info: images/fig5_4_portal.png  used on input line 143.
 (pdftex.def)             Requested size: 431.28777pt x 220.28195pt.
-[28] [29 <./images/fig5_1_insights.png (PNG copy)> <./images/fig5_2_diff.png (P
-NG copy)>]) [30 <./images/fig5_3_rewrite.png (PNG copy)> <./images/fig5_4_porta
-l.png (PNG copy)>]
+) [26] [27 <./images/fig5_1_insights.png (PNG copy)> <./images/fig5_2_diff.png 
+(PNG copy)>] [28 <./images/fig5_3_rewrite.png (PNG copy)> <./images/fig5_4_port
+al.png (PNG copy)>]
 \openout2 = `chapters/chapter6.aux'.
 
  (chapters/chapter6.tex
@@ -1356,18 +1347,18 @@ Underfull \hbox (badness 10000) in paragraph at lines 6--7
 est,
  []
 
-[31
+[29
 
 
 
 
-] [32]
+] [30]
 Underfull \hbox (badness 7256) in paragraph at lines 61--62
 []\T1/ptm/b/n/12 (+20) Tokenizer Over-flow-Er-ror. \T1/ptm/m/n/12 (+20) De-cod-
 ing val-i-da-tion pre-dic-tions raised an
  []
 
-) [33]
+) [31]
 \openout2 = `chapters/chapter7.aux'.
 
  (chapters/chapter7.tex
@@ -1383,19 +1374,18 @@ Underfull \hbox (badness 2205) in paragraph at lines 17--17
 ark
  []
 
-[34
+[32
 
 
 
 
 ]
-<images/fig7_1_loss.png, id=174, 769.87625pt x 414.54875pt>
+<images/fig7_1_loss.png, id=167, 769.87625pt x 414.54875pt>
 File: images/fig7_1_loss.png Graphic file (type png)
 <use images/fig7_1_loss.png>
 Package pdftex.def Info: images/fig7_1_loss.png  used on input line 34.
 (pdftex.def)             Requested size: 345.03152pt x 185.79247pt.
- [35 <./images/fig7_1_loss.png (PNG copy)>]
-<images/fig7_2_tokens.png, id=178, 1413.28pt x 706.64pt>
+<images/fig7_2_tokens.png, id=168, 1413.28pt x 706.64pt>
 File: images/fig7_2_tokens.png Graphic file (type png)
 <use images/fig7_2_tokens.png>
 Package pdftex.def Info: images/fig7_2_tokens.png  used on input line 65.
@@ -1405,29 +1395,29 @@ Overfull \hbox (7.50194pt too wide) in paragraph at lines 80--80
 []|\T1/pcr/m/n/9.12506 campus_-maintenance|  
  []
 
-<images/fig7_3_category.png, id=179, 1545.775pt x 794.97pt>
+[33 <./images/fig7_1_loss.png (PNG copy)>]
+<images/fig7_3_category.png, id=172, 1545.775pt x 794.97pt>
 File: images/fig7_3_category.png Graphic file (type png)
 <use images/fig7_3_category.png>
 Package pdftex.def Info: images/fig7_3_category.png  used on input line 88.
 (pdftex.def)             Requested size: 396.78395pt x 204.05505pt.
-<images/fig7_4_entities.png, id=180, 1413.28pt x 750.805pt>
+<images/fig7_4_entities.png, id=173, 1413.28pt x 750.805pt>
 File: images/fig7_4_entities.png Graphic file (type png)
 <use images/fig7_4_entities.png>
 Package pdftex.def Info: images/fig7_4_entities.png  used on input line 94.
 (pdftex.def)             Requested size: 366.59723pt x 194.75789pt.
-[36 <./images/fig7_2_tokens.png (PNG copy)> <./images/fig7_3_category.png (PNG 
-copy)>] [37 <./images/fig7_4_entities.png (PNG copy)>] [38]) [39]
+ [34 <./images/fig7_2_tokens.png (PNG copy)> <./images/fig7_3_category.png (PNG
+ copy)>] [35 <./images/fig7_4_entities.png (PNG copy)>] [36]) [37]
 \openout2 = `chapters/chapter8.aux'.
 
-
-(chapters/chapter8.tex
+ (chapters/chapter8.tex
 Chapter 8.
-[40
+[38
 
 
 
 
-] [41]) [42]
+] [39]) [40]
 \openout2 = `chapters/appendix.aux'.
 
  (chapters/appendix.tex
@@ -1442,7 +1432,7 @@ Overfull \hbox (5.34679pt too wide) in paragraph at lines 21--21
 []|\T1/pcr/m/n/9.12506 GET /api/suggestions/summary| 
  []
 
-[43
+[41
 
 
 
@@ -1450,7 +1440,7 @@ Overfull \hbox (5.34679pt too wide) in paragraph at lines 21--21
 
 ]
 Appendix B.
-[44
+[42
 
 ]
 Appendix C.
@@ -1464,14 +1454,14 @@ Underfull \hbox (badness 10000) in paragraph at lines 44--44
 \T1/pcr/m/n/9.12506 OPTIMIZER_-MODEL\T1/ptm/m/n/9.12506 (+20) ,
  []
 
-) [45
+) [43
 
-] (main.bbl [46
-
-
+] (main.bbl [44
 
 
-]) [47] (main.aux (chapters/chapter1.aux)
+
+
+]) [45] (main.aux (chapters/chapter1.aux)
 (chapters/chapter2.aux) (chapters/chapter3.aux) (chapters/chapter4.aux)
 (chapters/chapter5.aux) (chapters/chapter6.aux) (chapters/chapter7.aux)
 (chapters/chapter8.aux) (chapters/appendix.aux))
@@ -1486,11 +1476,11 @@ LaTeX Font Warning: Size substitutions with differences
 
  ) 
 Here is how much of TeX's memory you used:
- 18304 strings out of 467871
- 316136 string characters out of 5418376
- 1305385 words of memory out of 5000000
- 46257 multiletter control sequences out of 15000+600000
- 741777 words of font info for 440 fonts, out of 8000000 for 9000
+ 18289 strings out of 467871
+ 315976 string characters out of 5418376
+ 1306361 words of memory out of 5000000
+ 46255 multiletter control sequences out of 15000+600000
+ 738495 words of font info for 432 fonts, out of 8000000 for 9000
  1141 hyphenation exceptions out of 8191
  110i,18n,117p,1239b,1295s stack positions out of 10000i,1000n,20000p,200000b,200000s
 <C:/Users/aksha/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/
@@ -1502,12 +1492,11 @@ TeX/fonts/type1/public/amsfonts/cm/cmsy10.pfb><C:/Users/aksha/AppData/Local/Pro
 grams/MiKTeX/fonts/type1/public/amsfonts/cm/cmsy9.pfb><C:/Users/aksha/AppData/L
 ocal/Programs/MiKTeX/fonts/type1/urw/courier/ucrr8a.pfb><C:/Users/aksha/AppData
 /Local/Programs/MiKTeX/fonts/type1/urw/times/utmb8a.pfb><C:/Users/aksha/AppData
-/Local/Programs/MiKTeX/fonts/type1/urw/times/utmbi8a.pfb><C:/Users/aksha/AppDat
-a/Local/Programs/MiKTeX/fonts/type1/urw/times/utmr8a.pfb><C:/Users/aksha/AppDat
-a/Local/Programs/MiKTeX/fonts/type1/urw/times/utmri8a.pfb>
-Output written on main.pdf (60 pages, 4311260 bytes).
+/Local/Programs/MiKTeX/fonts/type1/urw/times/utmr8a.pfb><C:/Users/aksha/AppData
+/Local/Programs/MiKTeX/fonts/type1/urw/times/utmri8a.pfb>
+Output written on main.pdf (58 pages, 4298156 bytes).
 PDF statistics:
- 268 PDF objects out of 1000 (max. 8388607)
+ 257 PDF objects out of 1000 (max. 8388607)
  0 named destinations out of 1000 (max. 500000)
- 127062 words of extra memory for PDF output out of 128383 (max. 10000000)
+ 122966 words of extra memory for PDF output out of 128383 (max. 10000000)
 

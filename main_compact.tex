@@ -214,6 +214,9 @@
   \addpenalty\@secpenalty\vspace*{\cftbeforelottitleskip}\@cftpagestyle
   {\interlinepenalty\@M{\cftlottitlefont LIST OF TABLES}{\cftafterlottitle}\cftmarklot\par\nobreak\vskip\cftafterlottitleskip\@afterheading}}
 \makeatother
+\titleformat{\chapter}[display]
+{\centering\normalfont\huge\bfseries}{\chaptertitlename\ \thechapter}{10pt}{\Huge}[\vspace{1.5ex}\titlerule]
+\titlespacing*{\chapter}{0pt}{0pt}{20pt}
 \newcommand{\code}[1]{\texttt{#1}}           % identifiers, paths, file names
 \newcommand{\tablefont}{\linespread{1}\small} % compact text inside tables
 \lstset{language=Python,
@@ -230,20 +233,21 @@
 
 \begin{document}
 \input{myData}
-% Fix the order of the reference list so numbering stays [1]-[18]
-\nocite{brown2020,wei2022,liu2023,vaswani2017,raffel2020,chung2024,jiang2023,li2023,pan2024,chen2023,reimers2019,wang2020,lin2004,wolf2020,litellm,helicone,sqlite,fastapi}
+% Fix the order of the reference list for kept entries
+\nocite{wei2022,vaswani2017,chung2024,chen2023,reimers2019,wang2020,sqlite,fastapi}
 
 %%%%%%%%%%%%%%%%%%%%%%%% Header and footer %%%%%%%%%%%%%%%%%%%%%%%%
 \pagestyle{fancy}
 \fancyhf{}
 \fancyhead[RE,RO]{\leftmark $\big|$ \textbf{\myyear}}
-\def\Vhrulefill{\leavevmode\leaders\hrule height 0.9ex depth \dimexpr0.4pt-0.7ex\hfill\kern0pt}
 \renewcommand{\headrulewidth}{0.4pt}
 \renewcommand{\footrulewidth}{0.4pt}
-\fancyfoot{\footnotesize\bfseries B.TECH. (Information Technology) \Vhrulefill~Page \thepage~\Vhrulefill\ S.G.S.I.T.S., INDORE}
+\fancyfoot[L]{\footnotesize B.Tech.\ (Information Technology)}
+\fancyfoot[C]{\footnotesize \thepage}
+\fancyfoot[R]{\footnotesize SGSITS, Indore}
 
 %%%%%%%%%%%%%%%%%%%%%%%% Front matter %%%%%%%%%%%%%%%%%%%%%%%%
-\input{sumain-multiguide.tex}
+\input{sumain-multiguide-compact.tex}
 
 \clearpage
 \pagenumbering{arabic}

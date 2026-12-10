@@ -13,17 +13,17 @@
 \toprule
 \textbf{Category} & \textbf{Samples} & \textbf{Share} & \textbf{Example scenarios}\\
 \midrule
-\code{campus\_maintenance} & 75 & 30.0\% & Hostel geyser MCB trips, Wi-Fi/projector outage, water leakage\\[3pt]
-\code{safety\_hazard} & 60 & 24.0\% & Lab LPG leak, bare electrical wires, dark pathways\\[3pt]
-\code{admin\_services} & 59 & 23.6\% & UPI fee issues on ERP, ID cards, hostel transfers\\[3pt]
-\code{academic\_exam} & 56 & 22.4\% & Exam clashes, attendance condonation, hall tickets\\
+campus\_maintenance & 75 & 30.0\% & Hostel geyser MCB trips, Wi-Fi/projector outage, water leakage\\[3pt]
+safety\_hazard & 60 & 24.0\% & Lab LPG leak, bare electrical wires, dark pathways\\[3pt]
+admin\_services & 59 & 23.6\% & UPI fee issues on ERP, ID cards, hostel transfers\\[3pt]
+academic\_exam & 56 & 22.4\% & Exam clashes, attendance condonation, hall tickets\\
 \midrule
 \textbf{Total} & \textbf{250} & \textbf{100\%} & \textbf{Four institutional campus domains}\\
 \bottomrule
 \end{tabular}}
 \end{table}
 
-\textbf{Metrics.} We evaluate token reduction, CPU latency, exact entity retention, ROUGE \cite{lin2004} (4 beams, trigram block, repetition penalty 1.2), and the automated tests in Chapter~\ref{chap:testing}, compared against a rules-only baseline.
+\textbf{Metrics.} We evaluate token reduction, CPU latency, exact entity retention, ROUGE (4 beams, trigram block, repetition penalty 1.2), and the automated tests in Chapter~\ref{chap:testing}, compared against a rules-only baseline.
 
 \section{Results}
 \subsection{Training behaviour and model quality}
@@ -74,10 +74,10 @@ Table~\ref{tab:category} and Figures~\ref{fig:category}--\ref{fig:entities} show
 \toprule
 \textbf{Category} & \textbf{n} & \textbf{Avg tokens} & \textbf{Rules only} & \textbf{+ FLAN-T5} & \textbf{Avg latency} & \textbf{Entities kept}\\
 \midrule
-\code{academic\_exam} & 7 & 106.0 & 0.90\% & 63.04\% & 3,771.9 ms & 30/37 (81.1\%)\\
-\code{admin\_services} & 12 & 99.6 & 3.69\% & 60.04\% & 3,904.0 ms & 59/65 (90.8\%)\\
-\code{campus\_maintenance} & 10 & 90.4 & 4.89\% & 60.39\% & 2,624.4 ms & 40/46 (87.0\%)\\
-\code{safety\_hazard} & 9 & 93.9 & 5.41\% & 60.29\% & 2,160.9 ms & 38/40 (95.0\%)\\
+academic\_exam & 7 & 106.0 & 0.90\% & 63.04\% & 3,771.9 ms & 30/37 (81.1\%)\\
+admin\_services & 12 & 99.6 & 3.69\% & 60.04\% & 3,904.0 ms & 59/65 (90.8\%)\\
+campus\_maintenance & 10 & 90.4 & 4.89\% & 60.39\% & 2,624.4 ms & 40/46 (87.0\%)\\
+safety\_hazard & 9 & 93.9 & 5.41\% & 60.29\% & 2,160.9 ms & 38/40 (95.0\%)\\
 \bottomrule
 \end{tabular}}
 \end{table}

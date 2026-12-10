@@ -5,14 +5,11 @@ PromptLens is organised in three layers, shown in Figure~\ref{fig:arch}. The \te
 
 Data moves along two paths. On the \emph{pre-flight path}, the complaint form calls \code{/api/audit-prompt} as the student types, and the optimizer returns a cleaned prompt without any cloud call. On the \emph{in-flight path}, the complaint backend sends its triage request to \code{/proxy/groq} with the optimize header; the proxy shortens the payload, forwards it through an asynchronous HTTP client, returns the provider's response with a tokens-saved header, and hands logging and analysis to background tasks.
 
-\afterpage{\clearpage
-\begin{landscape}
-\begin{figure}[p]
+\begin{figure}[htbp]
 \centering
-\includegraphics[width=0.95\linewidth,height=0.82\textheight,keepaspectratio]{images/fig4_1_architecture.png}
+\includegraphics[width=\textwidth]{images/fig4_1_architecture.png}
 \caption{System architecture of PromptLens}\label{fig:arch}
 \end{figure}
-\end{landscape}}
 
 \section{Modules}
 \subsection{Module 1: Reverse Proxy and Adapter Layer}
@@ -75,26 +72,21 @@ Figure~\ref{fig:usecase} shows who uses the system and for what. The class diagr
 
 \begin{figure}[htbp]
 \centering
-\includegraphics[width=0.88\textwidth]{images/fig4_2_usecase.png}
+\includegraphics[width=0.78\textwidth]{images/fig4_2_usecase.png}
 \caption{Use case diagram}\label{fig:usecase}
 \end{figure}
 
-\FloatBarrier
-\begin{landscape}
-\begin{figure}[p]
+\begin{figure}[htbp]
 \centering
-\includegraphics[width=0.95\linewidth,height=0.82\textheight,keepaspectratio]{images/fig4_3_class.png}
+\includegraphics[width=\textwidth]{images/fig4_3_class.png}
 \caption{Class diagram of core backend models and services}\label{fig:class}
 \end{figure}
-\end{landscape}
 
-\begin{landscape}
-\begin{figure}[p]
+\begin{figure}[htbp]
 \centering
-\includegraphics[width=0.98\linewidth,height=0.82\textheight,keepaspectratio]{images/fig4_4_sequence.png}
+\includegraphics[width=\textwidth]{images/fig4_4_sequence.png}
 \caption{Sequence diagram: pre-flight Clean Bloat, in-flight proxy and auto-audit}\label{fig:seq}
 \end{figure}
-\end{landscape}
 
 \begin{figure}[htbp]
 \centering
@@ -109,6 +101,7 @@ Figure~\ref{fig:usecase} shows who uses the system and for what. The class diagr
 \caption{Activity diagram 2: model training (a), batch audit and tiered verification (b)}\label{fig:act2}
 \end{figure}
 
+\FloatBarrier
 \section{Database Design}
 PromptLens stores its data in five relational tables in SQLite, defined in \code{app/models.py} and shown in Figure~\ref{fig:er}. The database runs with \code{journal\_mode=WAL}, \code{synchronous=NORMAL} and \code{foreign\_keys=ON}; write-ahead logging lets readers and the single writer proceed concurrently \cite{sqlite}. A custom SQLite function \code{template\_key()} returns the first five words of a prompt and supports the template-outlier query.
 

@@ -3,23 +3,23 @@
 \addvspace {10\p@ }
 \contentsline {table}{\numberline {2.1}{\ignorespaces Summary of related work}}{7}{}%
 \addvspace {10\p@ }
-\contentsline {table}{\numberline {3.1}{\ignorespaces Hardware and software requirements}}{12}{}%
+\contentsline {table}{\numberline {3.1}{\ignorespaces Hardware and software requirements}}{11}{}%
 \addvspace {10\p@ }
 \contentsline {table}{\numberline {4.1}{\ignorespaces Database tables and their roles}}{22}{}%
 \addvspace {10\p@ }
-\contentsline {table}{\numberline {5.1}{\ignorespaces Technology stack}}{25}{}%
-\contentsline {table}{\numberline {5.2}{\ignorespaces Keys of a provider YAML file}}{26}{}%
+\contentsline {table}{\numberline {5.1}{\ignorespaces Technology stack}}{23}{}%
+\contentsline {table}{\numberline {5.2}{\ignorespaces Keys of a provider YAML file}}{24}{}%
 \addvspace {10\p@ }
-\contentsline {table}{\numberline {6.1}{\ignorespaces Automated test modules}}{32}{}%
-\contentsline {table}{\numberline {6.2}{\ignorespaces Test cases and outcomes}}{32}{}%
+\contentsline {table}{\numberline {6.1}{\ignorespaces Automated test modules}}{30}{}%
+\contentsline {table}{\numberline {6.2}{\ignorespaces Test cases and outcomes}}{30}{}%
 \addvspace {10\p@ }
-\contentsline {table}{\numberline {7.1}{\ignorespaces CampusCompress-250 dataset statistics}}{34}{}%
-\contentsline {table}{\numberline {7.2}{\ignorespaces Performance comparison on the 38 validation prompts}}{35}{}%
-\contentsline {table}{\numberline {7.3}{\ignorespaces Per-category breakdown across the 38 validation prompts}}{36}{}%
-\contentsline {table}{\numberline {7.4}{\ignorespaces Comparison of approaches}}{38}{}%
-\addvspace {10\p@ }
-\addvspace {10\p@ }
-\contentsline {table}{\numberline {A.1}{\ignorespaces REST endpoints exposed by PromptLens}}{43}{}%
+\contentsline {table}{\numberline {7.1}{\ignorespaces CampusCompress-250 dataset statistics}}{32}{}%
+\contentsline {table}{\numberline {7.2}{\ignorespaces Performance comparison on the 38 validation prompts}}{33}{}%
+\contentsline {table}{\numberline {7.3}{\ignorespaces Per-category breakdown across the 38 validation prompts}}{34}{}%
+\contentsline {table}{\numberline {7.4}{\ignorespaces Comparison of approaches}}{36}{}%
 \addvspace {10\p@ }
 \addvspace {10\p@ }
-\contentsline {table}{\numberline {C.1}{\ignorespaces Feature flags and settings}}{45}{}%
+\contentsline {table}{\numberline {A.1}{\ignorespaces REST endpoints exposed by PromptLens}}{41}{}%
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\contentsline {table}{\numberline {C.1}{\ignorespaces Feature flags and settings}}{43}{}%

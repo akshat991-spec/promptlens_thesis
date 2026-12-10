@@ -214,6 +214,9 @@
   \addpenalty\@secpenalty\vspace*{\cftbeforelottitleskip}\@cftpagestyle
   {\interlinepenalty\@M{\cftlottitlefont LIST OF TABLES}{\cftafterlottitle}\cftmarklot\par\nobreak\vskip\cftafterlottitleskip\@afterheading}}
 \makeatother
+\titleformat{\chapter}[display]
+{\centering\normalfont\huge\bfseries}{\chaptertitlename\ \thechapter}{10pt}{\Huge}[\vspace{1.5ex}\titlerule]
+\titlespacing*{\chapter}{0pt}{0pt}{20pt}
 \newcommand{\code}[1]{\texttt{#1}}           % identifiers, paths, file names
 \newcommand{\tablefont}{\linespread{1}\small} % compact text inside tables
 \lstset{language=Python,

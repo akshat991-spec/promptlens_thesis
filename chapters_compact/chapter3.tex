@@ -15,14 +15,14 @@ PromptLens replaces direct API calls with a local gateway that monitors and trim
 \item A reverse proxy configured via YAML files to log tokens, cost, and latency across five providers.
 \item Optional in-flight compression triggered by a request header or query parameter.
 \item An offline analyzer that flags repeated or overly long prompts and verifies suggested rewrites.
-\item A real-time pre-flight optimizer (\code{/api/audit-prompt}) running rules and Campus-Compressor on CPU.
+\item A real-time pre-flight optimizer (/api/audit-prompt) running rules and Campus-Compressor on CPU.
 \item A React dashboard for analytics, waste insights, visual diffs, and prompt testing, wired into the complaint portal.
 \end{itemize}
 
 \section{Requirement Analysis}
 \subsection{Functional Requirements}
 \begin{itemize}
-\item \textbf{FR1--FR2:} Forward chat requests via \code{POST /proxy/\{provider\}} and log provider, model, prompt, reply, tokens, cost, latency, and status.
+\item \textbf{FR1--FR2:} Forward chat requests via POST /proxy/\{provider\} and log provider, model, prompt, reply, tokens, cost, latency, and status.
 \item \textbf{FR3--FR4:} Calculate cost from pricing tables (\$0.00 for local/free tiers) and support optional in-flight optimization.
 \item \textbf{FR5--FR6:} Flag duplicate sentences, repeated content, and unusually long template prompts, and reuse existing suggestions.
 \item \textbf{FR7--FR9:} Expose a pre-flight audit endpoint returning savings, efficiency score, flaws, and visual diffs, never returning a longer prompt.

@@ -14,7 +14,7 @@
 \contentsline {section}{\numberline {1.3}Objectives}{2}{}%
 \contentsline {section}{\numberline {1.4}Problem Statement}{3}{}%
 \contentsline {section}{\numberline {1.5}Proposed Methodology}{3}{}%
-\contentsline {section}{\numberline {1.6}Scope and Limitations}{4}{}%
+\contentsline {section}{\numberline {1.6}Scope and Limitations}{3}{}%
 \contentsline {section}{\numberline {1.7}Organization of the Thesis}{4}{}%
 \contentsline {chapter}{\numberline {2}LITERATURE REVIEW}{5}{}%
 \contentsline {section}{\numberline {2.1}Background}{5}{}%
@@ -32,43 +32,43 @@
 \contentsline {section}{\numberline {4.1}System Architecture}{13}{}%
 \contentsline {section}{\numberline {4.2}Modules}{13}{}%
 \contentsline {subsection}{\numberline {4.2.1}Module 1: Reverse Proxy and Adapter Layer}{13}{}%
-\contentsline {subsection}{\numberline {4.2.2}Module 2: Offline Prompt-Waste Analyzer}{15}{}%
+\contentsline {subsection}{\numberline {4.2.2}Module 2: Offline Prompt-Waste Analyzer}{14}{}%
 \contentsline {subsection}{\numberline {4.2.3}Module 3: Two-Tier Suggestion and Verification Engine}{15}{}%
-\contentsline {subsection}{\numberline {4.2.4}Module 4: Real-Time Pre-Flight Optimizer}{16}{}%
-\contentsline {subsection}{\numberline {4.2.5}Module 5: Campus-Compressor Model}{16}{}%
-\contentsline {subsection}{\numberline {4.2.6}Module 6: Dashboard}{16}{}%
-\contentsline {section}{\numberline {4.3}Algorithms and Techniques Used}{17}{}%
-\contentsline {section}{\numberline {4.4}UML Diagrams}{18}{}%
+\contentsline {subsection}{\numberline {4.2.4}Module 4: Real-Time Pre-Flight Optimizer}{15}{}%
+\contentsline {subsection}{\numberline {4.2.5}Module 5: Campus-Compressor Model}{15}{}%
+\contentsline {subsection}{\numberline {4.2.6}Module 6: Dashboard}{15}{}%
+\contentsline {section}{\numberline {4.3}Algorithms and Techniques Used}{16}{}%
+\contentsline {section}{\numberline {4.4}UML Diagrams}{17}{}%
 \contentsline {section}{\numberline {4.5}Database Design}{22}{}%
-\contentsline {chapter}{\numberline {5}IMPLEMENTATION}{25}{}%
-\contentsline {section}{\numberline {5.1}Technology Stack}{25}{}%
-\contentsline {section}{\numberline {5.2}Development Environment}{25}{}%
-\contentsline {section}{\numberline {5.3}Module-wise Implementation}{26}{}%
-\contentsline {subsection}{\numberline {5.3.1}Proxy and adapters}{26}{}%
-\contentsline {subsection}{\numberline {5.3.2}Analyzer and suggestion engine}{26}{}%
-\contentsline {subsection}{\numberline {5.3.3}Pre-flight optimizer and Campus-Compressor}{27}{}%
-\contentsline {subsection}{\numberline {5.3.4}Fine-tuning pipeline}{27}{}%
-\contentsline {subsection}{\numberline {5.3.5}Dashboard and integration}{28}{}%
-\contentsline {section}{\numberline {5.4}User Interface}{28}{}%
-\contentsline {chapter}{\numberline {6}TESTING AND VALIDATION}{31}{}%
-\contentsline {section}{\numberline {6.1}Testing Strategy}{31}{}%
-\contentsline {section}{\numberline {6.2}Test Cases}{32}{}%
-\contentsline {section}{\numberline {6.3}Bugs Found and Fixes}{33}{}%
-\contentsline {chapter}{\numberline {7}RESULTS AND ANALYSIS}{34}{}%
-\contentsline {section}{\numberline {7.1}Experimental Setup}{34}{}%
-\contentsline {section}{\numberline {7.2}Results}{35}{}%
-\contentsline {subsection}{\numberline {7.2.1}Training behaviour and model quality}{35}{}%
-\contentsline {subsection}{\numberline {7.2.2}Rule-based baseline versus the full pipeline}{35}{}%
-\contentsline {subsection}{\numberline {7.2.3}Per-category results}{36}{}%
-\contentsline {subsection}{\numberline {7.2.4}Sample outputs}{37}{}%
-\contentsline {subsection}{\numberline {7.2.5}Live telemetry and integration}{37}{}%
-\contentsline {subsection}{\numberline {7.2.6}Comparison with alternatives}{37}{}%
-\contentsline {section}{\numberline {7.3}Analysis and Discussion}{38}{}%
-\contentsline {chapter}{\numberline {8}CONCLUSION AND FUTURE SCOPE}{40}{}%
-\contentsline {section}{\numberline {8.1}Conclusion}{40}{}%
-\contentsline {section}{\numberline {8.2}Limitations}{41}{}%
-\contentsline {section}{\numberline {8.3}Future Scope}{41}{}%
-\contentsline {chapter}{\numberline {A}REST API REFERENCE}{43}{}%
-\contentsline {chapter}{\numberline {B}DATASET RECORD SCHEMA}{44}{}%
-\contentsline {chapter}{\numberline {C}KEY CONFIGURATION FLAGS}{45}{}%
-\contentsline {chapter}{REFERENCES}{46}{}%
+\contentsline {chapter}{\numberline {5}IMPLEMENTATION}{23}{}%
+\contentsline {section}{\numberline {5.1}Technology Stack}{23}{}%
+\contentsline {section}{\numberline {5.2}Development Environment}{23}{}%
+\contentsline {section}{\numberline {5.3}Module-wise Implementation}{24}{}%
+\contentsline {subsection}{\numberline {5.3.1}Proxy and adapters}{24}{}%
+\contentsline {subsection}{\numberline {5.3.2}Analyzer and suggestion engine}{24}{}%
+\contentsline {subsection}{\numberline {5.3.3}Pre-flight optimizer and Campus-Compressor}{25}{}%
+\contentsline {subsection}{\numberline {5.3.4}Fine-tuning pipeline}{25}{}%
+\contentsline {subsection}{\numberline {5.3.5}Dashboard and integration}{26}{}%
+\contentsline {section}{\numberline {5.4}User Interface}{26}{}%
+\contentsline {chapter}{\numberline {6}TESTING AND VALIDATION}{29}{}%
+\contentsline {section}{\numberline {6.1}Testing Strategy}{29}{}%
+\contentsline {section}{\numberline {6.2}Test Cases}{30}{}%
+\contentsline {section}{\numberline {6.3}Bugs Found and Fixes}{31}{}%
+\contentsline {chapter}{\numberline {7}RESULTS AND ANALYSIS}{32}{}%
+\contentsline {section}{\numberline {7.1}Experimental Setup}{32}{}%
+\contentsline {section}{\numberline {7.2}Results}{33}{}%
+\contentsline {subsection}{\numberline {7.2.1}Training behaviour and model quality}{33}{}%
+\contentsline {subsection}{\numberline {7.2.2}Rule-based baseline versus the full pipeline}{33}{}%
+\contentsline {subsection}{\numberline {7.2.3}Per-category results}{34}{}%
+\contentsline {subsection}{\numberline {7.2.4}Sample outputs}{34}{}%
+\contentsline {subsection}{\numberline {7.2.5}Live telemetry and integration}{35}{}%
+\contentsline {subsection}{\numberline {7.2.6}Comparison with alternatives}{35}{}%
+\contentsline {section}{\numberline {7.3}Analysis and Discussion}{36}{}%
+\contentsline {chapter}{\numberline {8}CONCLUSION AND FUTURE SCOPE}{38}{}%
+\contentsline {section}{\numberline {8.1}Conclusion}{38}{}%
+\contentsline {section}{\numberline {8.2}Limitations}{39}{}%
+\contentsline {section}{\numberline {8.3}Future Scope}{39}{}%
+\contentsline {chapter}{\numberline {A}REST API REFERENCE}{41}{}%
+\contentsline {chapter}{\numberline {B}DATASET RECORD SCHEMA}{42}{}%
+\contentsline {chapter}{\numberline {C}KEY CONFIGURATION FLAGS}{43}{}%
+\contentsline {chapter}{REFERENCES}{44}{}%
